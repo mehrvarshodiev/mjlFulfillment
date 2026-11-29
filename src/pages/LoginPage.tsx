@@ -90,8 +90,8 @@ export function LoginPage() {
     setError("");
     setBusy("telegram");
     try {
-      const result = await authClient.signIn.oauth2({
-        providerId: "telegram-oidc",
+      const result = await authClient.signIn.social({
+        provider: "telegram-oidc",
         callbackURL: profilePath,
         errorCallbackURL: localizedLoginPath,
         newUserCallbackURL: profilePath,
