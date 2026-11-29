@@ -46,6 +46,7 @@ const database = new Pool({
 
 const googleConfigured = Boolean(process.env.GOOGLE_CLIENT_ID && process.env.GOOGLE_CLIENT_SECRET);
 const yandexConfigured = Boolean(process.env.YANDEX_CLIENT_ID && process.env.YANDEX_CLIENT_SECRET);
+const telegramConfigured = Boolean(process.env.TELEGRAM_OIDC_CLIENT_ID && process.env.TELEGRAM_OIDC_CLIENT_SECRET);
 
 async function sendMagicLink(email: string, url: string): Promise<void> {
   const apiKey = process.env.RESEND_API_KEY;
@@ -91,19 +92,21 @@ const plugins = [
     storeToken: "hashed",
     sendMagicLink: async ({ email, url }) => sendMagicLink(email, url)
   }),
-  ...(yandexConfigured
-    ? [
-        genericOAuth({
-          config: [
-            yandex({
-              clientId: process.env.YANDEX_CLIENT_ID!,
-              clientSecret: process.env.YANDEX_CLIENT_SECRET!,
-              scopes: ["login:info", "login:email"]
-            })
-          ]
-        })
-      ]
-    : [])
+  ...(yandexConfigured || telegramConfigured ? [genericOAuth({ config: [
+    ...(yandexConfigured ? [yandex({
+      clientId: process.env.YANDEX_CLIENT_ID!,
+      clientSecret: process.env.YANDEX_CLIENT_SECRET!,
+      scopes: ["login:info", "login:email"]
+    })] : []),
+    ...(telegramConfigured ? [{
+      providerId: "telegram-oidc",
+      clientId: process.env.TELEGRAM_OIDC_CLIENT_ID!,
+      clientSecret: process.env.TELEGRAM_OIDC_CLIENT_SECRET!,
+      discoveryUrl: "https://oauth.telegram.org/.well-known/openid-configuration",
+      scopes: ["openid", "profile"],
+      pkce: true
+    }] : [])
+  ]})] : [])
 ];
 
 export const auth = betterAuth({
