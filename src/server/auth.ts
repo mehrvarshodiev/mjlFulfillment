@@ -104,7 +104,34 @@ const plugins = [
       clientSecret: process.env.TELEGRAM_OIDC_CLIENT_SECRET!,
       discoveryUrl: "https://oauth.telegram.org/.well-known/openid-configuration",
       scopes: ["openid", "profile"],
-      pkce: true
+      pkce: true,
+      requireIdTokenVerification: true,
+      getUserInfo: async (tokens) => {
+        if (!tokens.idToken) return null;
+        try {
+          // The generic OAuth plugin verifies the OIDC signature, issuer, audience and nonce
+          // from Telegram's discovery JWKS before this profile mapper is called.
+          const payload = tokens.idToken.split(".")[1];
+          if (!payload) return null;
+          const claims = JSON.parse(Buffer.from(payload, "base64url").toString("utf8")) as {
+            sub?: string;
+            name?: string;
+            preferred_username?: string;
+            picture?: string;
+          };
+          if (!claims.sub || !/^\\d+$/.test(claims.sub)) return null;
+          return {
+            id: claims.sub,
+            sub: claims.sub,
+            name: claims.name?.trim() || claims.preferred_username || "Telegram user",
+            email: "telegram-" + claims.sub + "@users.mjlfulfillment.invalid",
+            emailVerified: false,
+            image: claims.picture
+          };
+        } catch {
+          return null;
+        }
+      }
     }] : [])
   ]})] : [])
 ];
