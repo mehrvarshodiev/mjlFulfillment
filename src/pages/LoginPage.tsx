@@ -227,7 +227,7 @@ export function LoginPage() {
 
                   {authMethods.magicLink && (
                     <>
-                      {(authMethods.google || authMethods.yandex || authMethods.telegram) && <div className="auth-divider"><span>{t("auth.login.divider")}</span></div>}
+                      <div className="auth-divider"><span>{t("auth.login.divider")}</span></div>
                       <form className="auth-email-form" onSubmit={sendMagicLink}>
                 <label htmlFor="auth-email">{t("auth.login.emailLabel")}</label>
                 <div className={validationError ? "auth-input-wrap has-error" : "auth-input-wrap"}>
