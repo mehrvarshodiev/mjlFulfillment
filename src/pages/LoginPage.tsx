@@ -56,13 +56,16 @@ export function LoginPage() {
         callbackURL: profilePath,
         errorCallbackURL: localizedLoginPath
       });
-      if (result.error) setError(
-        result.error.code === "PROVIDER_NOT_FOUND"
-          ? t("auth.login.providerUnavailable")
-          : t("auth.login.error")
-      );
-    } catch {
-      setError(t("auth.login.providerUnavailable"));
+      if (result.error) {
+        const details = result.error as { code?: unknown; message?: unknown; status?: unknown; statusText?: unknown };
+        const code = typeof details.code === "string" ? details.code : "OAUTH_REQUEST_FAILED";
+        const message = typeof details.message === "string" ? details.message.slice(0, 180) : "";
+        const status = typeof details.status === "number" ? ` (HTTP ${details.status})` : "";
+        setError(`Google sign-in: ${code}${status}${message ? ` — ${message}` : ""}`);
+      }
+    } catch (cause) {
+      const message = cause instanceof Error ? cause.message.slice(0, 180) : "Unknown client error";
+      setError(`Google sign-in request failed: ${message}`);
     } finally {
       setBusy(null);
     }
