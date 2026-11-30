@@ -46,6 +46,7 @@ const database = new Pool({
 
 const googleConfigured = Boolean(process.env.GOOGLE_CLIENT_ID && process.env.GOOGLE_CLIENT_SECRET);
 const yandexConfigured = Boolean(process.env.YANDEX_CLIENT_ID && process.env.YANDEX_CLIENT_SECRET);
+const telegramConfigured = Boolean(process.env.TELEGRAM_OIDC_CLIENT_ID && process.env.TELEGRAM_OIDC_CLIENT_SECRET);
 
 async function sendMagicLink(email: string, url: string): Promise<void> {
   const apiKey = process.env.RESEND_API_KEY;
@@ -91,19 +92,48 @@ const plugins = [
     storeToken: "hashed",
     sendMagicLink: async ({ email, url }) => sendMagicLink(email, url)
   }),
-  ...(yandexConfigured
-    ? [
-        genericOAuth({
-          config: [
-            yandex({
-              clientId: process.env.YANDEX_CLIENT_ID!,
-              clientSecret: process.env.YANDEX_CLIENT_SECRET!,
-              scopes: ["login:info", "login:email"]
-            })
-          ]
-        })
-      ]
-    : [])
+  ...(yandexConfigured || telegramConfigured ? [genericOAuth({ config: [
+    ...(yandexConfigured ? [yandex({
+      clientId: process.env.YANDEX_CLIENT_ID!,
+      clientSecret: process.env.YANDEX_CLIENT_SECRET!,
+      scopes: ["login:info", "login:email"]
+    })] : []),
+    ...(telegramConfigured ? [{
+      providerId: "telegram-oidc",
+      clientId: process.env.TELEGRAM_OIDC_CLIENT_ID!,
+      clientSecret: process.env.TELEGRAM_OIDC_CLIENT_SECRET!,
+      discoveryUrl: "https://oauth.telegram.org/.well-known/openid-configuration",
+      scopes: ["openid", "profile"],
+      pkce: true,
+      requireIdTokenVerification: true,
+      getUserInfo: async (tokens: { idToken?: string | null }) => {
+        if (!tokens.idToken) return null;
+        try {
+          // The generic OAuth plugin verifies the OIDC signature, issuer, audience and nonce
+          // from Telegram's discovery JWKS before this profile mapper is called.
+          const payload = tokens.idToken.split(".")[1];
+          if (!payload) return null;
+          const claims = JSON.parse(Buffer.from(payload, "base64url").toString("utf8")) as {
+            sub?: string;
+            name?: string;
+            preferred_username?: string;
+            picture?: string;
+          };
+          if (!claims.sub || !/^\\d+$/.test(claims.sub)) return null;
+          return {
+            id: claims.sub,
+            sub: claims.sub,
+            name: claims.name?.trim() || claims.preferred_username || "Telegram user",
+            email: "telegram-" + claims.sub + "@users.mjlfulfillment.invalid",
+            emailVerified: false,
+            image: claims.picture
+          };
+        } catch {
+          return null;
+        }
+      }
+    }] : [])
+  ]})] : [])
 ];
 
 export const auth = betterAuth({

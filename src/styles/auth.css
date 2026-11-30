@@ -733,3 +733,106 @@
   line-height: 1.5;
 }
 .profile-signout-button:disabled { opacity: .6; cursor: wait; }
+
+
+/* Light appearance follows the shared html[data-theme] preference. */
+:root[data-theme="light"] .auth-page {
+  color: #17243a;
+  background: radial-gradient(ellipse at 50% 0%, rgb(37 99 235 / 9%), transparent 48%), linear-gradient(180deg, #f7f9fd 0%, #edf2f8 100%);
+}
+:root[data-theme="light"] .auth-page-glow { opacity: .07; }
+:root[data-theme="light"] .auth-back-link { color: #52647d; }
+:root[data-theme="light"] .auth-back-link:hover { color: #174ea6; }
+:root[data-theme="light"] .auth-card {
+  border-color: #dce4ef;
+  background: linear-gradient(145deg, #fff, #f7f9fc);
+  box-shadow: 0 28px 80px rgb(26 45 76 / 12%);
+}
+:root[data-theme="light"] .auth-card-visual {
+  border-color: #dce5f1;
+  background: radial-gradient(circle at 50% 45%, rgb(37 99 235 / 20%), transparent 42%), linear-gradient(150deg, #eaf1fc 0%, #dce8f8 55%, #e8eef8 100%);
+}
+:root[data-theme="light"] .auth-visual-mark { color: #132d53; text-shadow: none; }
+:root[data-theme="light"] .auth-visual-caption { color: #536f96; }
+:root[data-theme="light"] .auth-visual-stats span { border-color: #cfdaea; background: rgb(255 255 255 / 75%); color: #405777; }
+:root[data-theme="light"] .auth-card-content h1 { color: #14243c; }
+:root[data-theme="light"] .auth-intro { color: #596b84; }
+:root[data-theme="light"] .auth-social-button {
+  border-color: #d4deeb; background: #fff; color: #20334f;
+  box-shadow: 0 3px 12px rgb(31 55 88 / 5%);
+}
+:root[data-theme="light"] .auth-social-button:hover:not(:disabled) { border-color: #7aa7ed; background: #f0f6ff; }
+:root[data-theme="light"] .auth-divider { color: #74839a; }
+:root[data-theme="light"] .auth-divider::before,
+:root[data-theme="light"] .auth-divider::after { background: #dce4ee; }
+:root[data-theme="light"] .auth-email-form > label { color: #344760; }
+:root[data-theme="light"] .auth-input-wrap { border-color: #d3deeb; background: #fff; color: #647d9f; }
+:root[data-theme="light"] .auth-input-wrap input { color: #172a45; }
+:root[data-theme="light"] .auth-input-wrap input::placeholder { color: #8a9ab0; }
+:root[data-theme="light"] .auth-field-error { color: #b42332; }
+:root[data-theme="light"] .auth-security-note { color: #687b94; }
+:root[data-theme="light"] .auth-success-state { border-color: #b9e6ca; background: #effaf3; }
+:root[data-theme="light"] .auth-success-state h2 { color: #173c2a; }
+:root[data-theme="light"] .auth-success-state p { color: #426b55; }
+:root[data-theme="light"] .auth-sent-email { color: #244b35; }
+:root[data-theme="light"] .auth-page-footer { color: #718198; }
+:root[data-theme="light"] .auth-loading-card { border-color: #dce4ef; background: #fff; color: #52647d; }
+:root[data-theme="light"] .auth-text-button { color: #245eb6; }
+.auth-telegram-mark {
+  width: 25px; height: 25px; display: grid; place-items: center;
+  border-radius: 8px; background: #229ed9; color: #fff; font-size: 15px; font-weight: 900;
+}
+:root[data-theme="light"] .header-account-login,
+:root[data-theme="light"] .header-account-trigger {
+  border-color: #d3deed; background: #fff; color: #17304f;
+  box-shadow: 0 2px 10px rgb(35 62 99 / 7%);
+}
+:root[data-theme="light"] .header-account-login:hover,
+:root[data-theme="light"] .header-account-trigger:hover,
+:root[data-theme="light"] .header-account-trigger[aria-expanded="true"] {
+  border-color: #83aef0; background: #edf4ff; color: #123f83;
+}
+:root[data-theme="light"] .header-account-login svg { color: #316fc7; }
+:root[data-theme="light"] .account-dropdown { border-color: #dbe4ef; background: #fff; box-shadow: 0 18px 50px rgb(25 48 80 / 15%); }
+:root[data-theme="light"] .account-dropdown-user strong { color: #1c304b; }
+:root[data-theme="light"] .account-dropdown-user span { color: #657891; }
+:root[data-theme="light"] .account-dropdown-link { color: #344b68; }
+:root[data-theme="light"] .account-dropdown-link:hover { background: #eff5fd; color: #173d73; }
+:root[data-theme="light"] .profile-page-heading h1,
+:root[data-theme="light"] .profile-identity-copy h2,
+:root[data-theme="light"] .profile-panel-heading h2,
+:root[data-theme="light"] .profile-shipment-empty h3,
+:root[data-theme="light"] .profile-history-placeholder > strong { color: #172a44; }
+:root[data-theme="light"] .profile-page-heading p,
+:root[data-theme="light"] .profile-identity-copy > span,
+:root[data-theme="light"] .profile-panel-heading p,
+:root[data-theme="light"] .profile-field > span small,
+:root[data-theme="light"] .profile-shipment-empty p,
+:root[data-theme="light"] .profile-history-placeholder > span { color: #63758d; }
+:root[data-theme="light"] .profile-identity-card,
+:root[data-theme="light"] .profile-panel,
+:root[data-theme="light"] .profile-security-card {
+  border-color: #dce5ef; background: linear-gradient(145deg,#fff,#f7f9fc);
+  box-shadow: 0 8px 26px rgb(32 54 83 / 5%);
+}
+:root[data-theme="light"] .profile-field > span,
+:root[data-theme="light"] .profile-linked-methods > strong { color: #344760; }
+:root[data-theme="light"] .profile-field input:not([type="checkbox"]):not([type="radio"]) {
+  border-color: #d5dfeb; background: #fff; color: #172a45;
+}
+:root[data-theme="light"] .profile-choice { border-color: #d5dfeb; background: #fff; color: #52647d; }
+:root[data-theme="light"] .profile-choice.is-selected { border-color: #7ba8ee; background: #edf4ff; color: #1b4f99; }
+:root[data-theme="light"] .profile-linked-method { color: #4b607b; }
+:root[data-theme="light"] .profile-security-card > strong { color: #1c416f; }
+:root[data-theme="light"] .profile-security-card > p,
+:root[data-theme="light"] .profile-security-card > small { color: #5f7592; }
+:root[data-theme="light"] .profile-shipment-empty { border-color: #d8e2ee; background: #f9fbfe; }
+:root[data-theme="light"] .profile-stage-list span { border-color: #dce5ef; background: #f8fafd; color: #52647d; }
+:root[data-theme="light"] .profile-feedback.is-success { color: #17613a; }
+:root[data-theme="light"] .profile-feedback.is-error { color: #a12632; }
+:root[data-theme="light"] .profile-loading { color: #61758f; }
+:root[data-theme="light"] .auth-card-content :focus-visible,
+:root[data-theme="light"] .auth-page-top a:focus-visible,
+:root[data-theme="light"] .profile-page :focus-visible {
+  outline: 3px solid #3478df; outline-offset: 3px;
+}

@@ -157,6 +157,7 @@ export function UserProfilePage() {
     credential: t("auth.profile.linkedEmail"),
     "magic-link": t("auth.profile.linkedEmail"),
     google: t("auth.profile.linkedGoogle"),
+    "telegram-oidc": t("auth.login.telegram", "Telegram"),
     yandex: t("auth.profile.linkedYandex")
   };
 

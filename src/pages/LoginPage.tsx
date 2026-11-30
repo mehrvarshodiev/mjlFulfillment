@@ -17,7 +17,7 @@ export function LoginPage() {
   const profilePath = localizedLanguages.has(language) ? `/${language}/userprofile` : "/userprofile";
   const localizedLoginPath = localizedLanguages.has(language) ? `/${language}/login` : "/login";
   const providerError = new URLSearchParams(location.search).has("error");
-  const [authMethods, setAuthMethods] = useState<{ google: boolean; yandex: boolean; magicLink: boolean } | null>(null);
+  const [authMethods, setAuthMethods] = useState<{ google: boolean; yandex: boolean; telegram: boolean; magicLink: boolean } | null>(null);
   const [email, setEmail] = useState("");
 
   useEffect(() => {
@@ -25,21 +25,22 @@ export function LoginPage() {
     fetch("/api/auth-status", { credentials: "same-origin", cache: "no-store" })
       .then(async (response) => {
         if (!response.ok) throw new Error("Authentication status unavailable");
-        return response.json() as Promise<{ google?: boolean; yandex?: boolean; magicLink?: boolean }>;
+        return response.json() as Promise<{ google?: boolean; yandex?: boolean; telegram?: boolean; magicLink?: boolean }>;
       })
       .then((config) => {
         if (active) setAuthMethods({
           google: config.google === true,
           yandex: config.yandex === true,
+          telegram: config.telegram === true,
           magicLink: config.magicLink === true
         });
       })
       .catch(() => {
-        if (active) setAuthMethods({ google: false, yandex: false, magicLink: false });
+        if (active) setAuthMethods({ google: false, yandex: false, telegram: false, magicLink: false });
       });
     return () => { active = false; };
   }, []);
-  const [busy, setBusy] = useState<"google" | "yandex" | "email" | null>(null);
+  const [busy, setBusy] = useState<"google" | "yandex" | "telegram" | "email" | null>(null);
   const [sent, setSent] = useState(false);
   const [error, setError] = useState("");
   const [validationError, setValidationError] = useState("");
@@ -76,6 +77,25 @@ export function LoginPage() {
         callbackURL: profilePath,
         errorCallbackURL: localizedLoginPath,
         newUserCallbackURL: profilePath
+      });
+      if (result.error) setError(t("auth.login.error"));
+    } catch {
+      setError(t("auth.login.providerUnavailable"));
+    } finally {
+      setBusy(null);
+    }
+  }
+
+  async function signInWithTelegram() {
+    setError("");
+    setBusy("telegram");
+    try {
+      const result = await authClient.signIn.social({
+        provider: "telegram-oidc",
+        callbackURL: profilePath,
+        errorCallbackURL: localizedLoginPath,
+        newUserCallbackURL: profilePath,
+        scopes: ["openid", "profile"]
       });
       if (result.error) setError(t("auth.login.error"));
     } catch {
@@ -157,7 +177,7 @@ export function LoginPage() {
                 </div>
               ) : (
                 <>
-                  {(authMethods.google || authMethods.yandex) && (
+                  {(authMethods.google || authMethods.yandex || authMethods.telegram) && (
                     <div className="auth-social-buttons">
                       {authMethods.google && (
                         <button className="auth-social-button" type="button" onClick={signInWithGoogle} disabled={busy !== null}>
@@ -171,12 +191,18 @@ export function LoginPage() {
                           {t("auth.login.yandex")}
                         </button>
                       )}
+                      {authMethods.telegram && (
+                        <button className="auth-social-button" type="button" onClick={signInWithTelegram} disabled={busy !== null}>
+                          {busy === "telegram" ? <LoaderCircle className="auth-spinner-icon" size={18} /> : <span className="auth-telegram-mark">➤</span>}
+                          {t("auth.login.telegram", "Войти через Telegram")}
+                        </button>
+                      )}
                     </div>
                   )}
 
                   {authMethods.magicLink && (
                     <>
-                      {(authMethods.google || authMethods.yandex) && <div className="auth-divider"><span>{t("auth.login.divider")}</span></div>}
+                      {(authMethods.google || authMethods.yandex || authMethods.telegram) && <div className="auth-divider"><span>{t("auth.login.divider")}</span></div>}
                       <form className="auth-email-form" onSubmit={sendMagicLink}>
                 <label htmlFor="auth-email">{t("auth.login.emailLabel")}</label>
                 <div className={validationError ? "auth-input-wrap has-error" : "auth-input-wrap"}>
@@ -203,7 +229,7 @@ export function LoginPage() {
                     </>
                   )}
 
-                  {!authMethods.google && !authMethods.yandex && !authMethods.magicLink && (
+                  {!authMethods.google && !authMethods.yandex && !authMethods.telegram && !authMethods.magicLink && (
                     <p className="auth-error-message" role="status">{t("auth.login.providerUnavailable")}</p>
                   )}
                 </>
