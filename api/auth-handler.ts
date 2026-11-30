@@ -1,6 +1,6 @@
 import type { IncomingMessage, ServerResponse } from "node:http";
 import { toNodeHandler } from "better-auth/node";
-import { auth } from "../../src/server/auth.js";
+import { auth } from "../src/server/auth.js";
 
 // Better Auth consumes the raw request body itself.
 export const config = {
@@ -12,7 +12,22 @@ export const config = {
 const handleAuth = toNodeHandler(auth.handler);
 
 export default async function authHandler(req: IncomingMessage, res: ServerResponse) {
-  const path = (req.url || "").split("?")[0] || "/";
+  // Vercel's file-based Functions router does not support catch-all files in
+  // non-Next.js projects. vercel.json rewrites /api/auth/:path* here and
+  // carries the original path in __auth_path.
+  const rewrittenUrl = new URL(req.url || "/", "http://vercel.local");
+  const authPath = rewrittenUrl.searchParams.get("__auth_path");
+
+  if (!authPath || authPath.split("/").some((segment) => segment === "." || segment === "..")) {
+    res.statusCode = 400;
+    res.end("Invalid authentication route");
+    return;
+  }
+
+  rewrittenUrl.searchParams.delete("__auth_path");
+  req.url = "/api/auth/" + authPath + rewrittenUrl.search;
+
+  const path = req.url.split("?")[0] || "/api/auth";
   const startedAt = Date.now();
 
   res.on("finish", () => {
