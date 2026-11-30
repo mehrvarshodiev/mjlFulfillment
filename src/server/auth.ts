@@ -106,7 +106,7 @@ const plugins = [
       scopes: ["openid", "profile"],
       pkce: true,
       requireIdTokenVerification: true,
-      getUserInfo: async (tokens) => {
+      getUserInfo: async (tokens: { idToken?: string | null }) => {
         if (!tokens.idToken) return null;
         try {
           // The generic OAuth plugin verifies the OIDC signature, issuer, audience and nonce
