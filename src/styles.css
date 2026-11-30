@@ -2021,3 +2021,54 @@ textarea:focus-visible {
 @media (prefers-reduced-motion: reduce) {
   .site-header .mobile-menu-toggle { transition: none; }
 }
+
+
+/* Home process — refined light theme */
+:root[data-theme="light"] .home-process-section{
+  position:relative;
+  overflow:hidden;
+  padding:clamp(68px,7vw,92px) 0 clamp(72px,7vw,98px);
+  background:linear-gradient(180deg,#f7f9fc 0%,#edf3fa 100%);
+  border-block:1px solid #e1e8f1;
+}
+:root[data-theme="light"] .home-process-heading{align-items:flex-end;margin-bottom:38px}
+:root[data-theme="light"] .home-process-heading h2{color:#142033}
+:root[data-theme="light"] .home-process-heading p{color:#64748b;font-size:14px;line-height:1.8}
+:root[data-theme="light"] .home-process-heading .text-link{color:#2563eb}
+:root[data-theme="light"] .home-process-card{
+  min-height:224px;
+  padding:25px;
+  border:1px solid #e1e8f0;
+  border-radius:20px;
+  background:linear-gradient(155deg,#fff 0%,#fbfdff 100%);
+  box-shadow:0 10px 28px rgb(15 35 65 / 5%),0 1px 2px rgb(15 35 65 / 3%);
+  transition:transform .25s ease,border-color .25s ease,box-shadow .25s ease;
+}
+:root[data-theme="light"] .home-process-card:hover{
+  transform:translateY(-5px);
+  border-color:#bfd5f5;
+  box-shadow:0 18px 38px rgb(31 75 135 / 10%);
+}
+:root[data-theme="light"] .home-process-card-top{color:#2563eb}
+:root[data-theme="light"] .home-process-card-top svg{
+  box-sizing:content-box;
+  width:21px;height:21px;
+  padding:10px;
+  border:1px solid #e1ebfb;
+  border-radius:13px;
+  background:#eff5ff;
+  color:#2563eb;
+}
+:root[data-theme="light"] .home-process-card-top span{color:#8292a8;font-size:9px;letter-spacing:.14em}
+:root[data-theme="light"] .home-process-card h3{margin-top:30px;color:#172b46;font-size:17px;line-height:1.4}
+:root[data-theme="light"] .home-process-card p{color:#64748b;font-size:12px;line-height:1.8}
+@media(max-width:760px){
+  :root[data-theme="light"] .home-process-heading{align-items:flex-start}
+  :root[data-theme="light"] .home-process-card{min-height:195px}
+}
+@media(max-width:520px){
+  :root[data-theme="light"] .home-process-section{padding:62px 0 68px}
+  :root[data-theme="light"] .home-process-heading{margin-bottom:27px}
+  :root[data-theme="light"] .home-process-card{min-height:174px;padding:21px}
+  :root[data-theme="light"] .home-process-card h3{margin-top:23px}
+}
