@@ -177,32 +177,57 @@ export function LoginPage() {
                 </div>
               ) : (
                 <>
-                  {(authMethods.google || authMethods.yandex || authMethods.telegram) && (
-                    <div className="auth-social-buttons">
-                      {authMethods.google && (
-                        <button className="auth-social-button" type="button" onClick={signInWithGoogle} disabled={busy !== null}>
-                          {busy === "google" ? <LoaderCircle className="auth-spinner-icon" size={18} /> : <span className="auth-google-mark">G</span>}
-                          {t("auth.login.google")}
-                        </button>
-                      )}
-                      {authMethods.yandex && (
-                        <button className="auth-social-button" type="button" onClick={signInWithYandex} disabled={busy !== null}>
-                          {busy === "yandex" ? <LoaderCircle className="auth-spinner-icon" size={18} /> : <span className="auth-yandex-mark">Я</span>}
-                          {t("auth.login.yandex")}
-                        </button>
-                      )}
-                      {authMethods.telegram && (
-                        <button className="auth-social-button" type="button" onClick={signInWithTelegram} disabled={busy !== null}>
-                          {busy === "telegram" ? <LoaderCircle className="auth-spinner-icon" size={18} /> : <span className="auth-telegram-mark">➤</span>}
-                          {t("auth.login.telegram", "Войти через Telegram")}
-                        </button>
-                      )}
-                    </div>
-                  )}
+                  <div className="auth-social-buttons" aria-label={t("auth.login.socialHeading")}>
+                    <button
+                      className="auth-social-button auth-social-button--google"
+                      type="button"
+                      onClick={signInWithGoogle}
+                      disabled={busy !== null || !authMethods.google}
+                      title={!authMethods.google ? t("auth.login.providerSetupRequired") : undefined}
+                      aria-describedby={!authMethods.google ? "auth-google-status" : undefined}
+                    >
+                      {busy === "google" ? <LoaderCircle className="auth-spinner-icon" size={19} /> : <span className="auth-provider-mark auth-google-mark" aria-hidden="true">G</span>}
+                      <span className="auth-provider-copy">
+                        <strong>{t("auth.login.google")}</strong>
+                        <small>{t("auth.login.googleHint")}</small>
+                      </span>
+                      {!authMethods.google && <span className="auth-provider-status" id="auth-google-status">{t("auth.login.notConfigured")}</span>}
+                    </button>
+                    <button
+                      className="auth-social-button auth-social-button--yandex"
+                      type="button"
+                      onClick={signInWithYandex}
+                      disabled={busy !== null || !authMethods.yandex}
+                      title={!authMethods.yandex ? t("auth.login.providerSetupRequired") : undefined}
+                      aria-describedby={!authMethods.yandex ? "auth-yandex-status" : undefined}
+                    >
+                      {busy === "yandex" ? <LoaderCircle className="auth-spinner-icon" size={19} /> : <span className="auth-provider-mark auth-yandex-mark" aria-hidden="true">Я</span>}
+                      <span className="auth-provider-copy">
+                        <strong>{t("auth.login.yandex")}</strong>
+                        <small>{t("auth.login.yandexHint")}</small>
+                      </span>
+                      {!authMethods.yandex && <span className="auth-provider-status" id="auth-yandex-status">{t("auth.login.notConfigured")}</span>}
+                    </button>
+                    <button
+                      className="auth-social-button auth-social-button--telegram"
+                      type="button"
+                      onClick={signInWithTelegram}
+                      disabled={busy !== null || !authMethods.telegram}
+                      title={!authMethods.telegram ? t("auth.login.providerSetupRequired") : undefined}
+                      aria-describedby={!authMethods.telegram ? "auth-telegram-status" : undefined}
+                    >
+                      {busy === "telegram" ? <LoaderCircle className="auth-spinner-icon" size={19} /> : <span className="auth-provider-mark auth-telegram-mark" aria-hidden="true">➤</span>}
+                      <span className="auth-provider-copy">
+                        <strong>{t("auth.login.telegram")}</strong>
+                        <small>{t("auth.login.telegramHint")}</small>
+                      </span>
+                      {!authMethods.telegram && <span className="auth-provider-status" id="auth-telegram-status">{t("auth.login.notConfigured")}</span>}
+                    </button>
+                  </div>
 
                   {authMethods.magicLink && (
                     <>
-                      {(authMethods.google || authMethods.yandex || authMethods.telegram) && <div className="auth-divider"><span>{t("auth.login.divider")}</span></div>}
+                      <div className="auth-divider"><span>{t("auth.login.divider")}</span></div>
                       <form className="auth-email-form" onSubmit={sendMagicLink}>
                 <label htmlFor="auth-email">{t("auth.login.emailLabel")}</label>
                 <div className={validationError ? "auth-input-wrap has-error" : "auth-input-wrap"}>
