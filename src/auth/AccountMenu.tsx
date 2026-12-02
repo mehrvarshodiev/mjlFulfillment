@@ -14,7 +14,7 @@ export function AccountMenu({ onNavigate }: { onNavigate?: () => void } = {}) {
   const { t } = useTranslation();
   const navigate = useNavigate();
   const { pathname } = useLocation();
-  const isLoginPage = pathname.replace(/\\/+$/, "") === "/login";
+  const isLoginPage = pathname === "/login" || pathname === "/login/";
   const rootRef = useRef<HTMLDivElement>(null);
   const [open, setOpen] = useState(false);
   const [signingOut, setSigningOut] = useState(false);
