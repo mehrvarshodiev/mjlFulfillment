@@ -137,8 +137,19 @@ export async function prerender(data: { url: string }) {
     }
   };
 
+  const websiteSchema = {
+    "@context": "https://schema.org",
+    "@type": "WebSite",
+    "@id": `${origin}#website`,
+    name: "MJL Fulfillment",
+    url: origin,
+    inLanguage: ["ru", "en", "zh-Hans", "ky", "kk", "uz", "tg"],
+    publisher: { "@id": `${origin}#organization` }
+  };
+
   const structuredData: Array<{ id: string; data: Record<string, unknown> }> = [
-    { id: "mjl-organization-schema", data: organizationSchema }
+    { id: "mjl-organization-schema", data: organizationSchema },
+    { id: "mjl-website-schema", data: websiteSchema }
   ];
 
   if (routePath === "/services") {
