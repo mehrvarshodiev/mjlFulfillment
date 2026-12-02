@@ -40,14 +40,30 @@
 .header-account-login:hover::before { transform: translateX(120%); }
 .header-account-login:active { transform: translateY(0) scale(.985); }
 
-/* Keep the sign-in action visibly selected while the visitor is on /login. */
-.header-account-login.is-active,
-.header-account-login[aria-current="page"] {
-  border-color: rgb(191 219 254 / 92%);
+/* Active state is intentionally stronger than the theme and header overrides. */
+.site-header .header-account-login.is-active,
+.site-header .header-account-login[aria-current="page"],
+.mobile-account-entry .header-account-login.is-active,
+.mobile-account-entry .header-account-login[aria-current="page"] {
+  border-color: #bfdbfe;
   background: linear-gradient(115deg, #245fc4, #194b9e 58%, #153d83);
+  color: #fff;
   box-shadow:
-    0 0 0 3px rgb(59 130 246 / 20%),
-    0 10px 26px rgb(22 83 190 / 30%),
+    0 0 0 3px rgb(59 130 246 / 24%),
+    0 10px 26px rgb(22 83 190 / 34%),
+    inset 0 1px 0 rgb(255 255 255 / 24%);
+}
+
+:root[data-theme="light"] .site-header .header-account-login.is-active,
+:root[data-theme="light"] .site-header .header-account-login[aria-current="page"],
+:root[data-theme="light"] .mobile-account-entry .header-account-login.is-active,
+:root[data-theme="light"] .mobile-account-entry .header-account-login[aria-current="page"] {
+  border-color: #8db9ff;
+  background: linear-gradient(115deg, #245fc4, #194b9e 58%, #153d83);
+  color: #fff;
+  box-shadow:
+    0 0 0 3px rgb(37 99 235 / 17%),
+    0 10px 26px rgb(22 83 190 / 25%),
     inset 0 1px 0 rgb(255 255 255 / 24%);
 }
 
