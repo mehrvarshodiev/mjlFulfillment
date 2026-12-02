@@ -1,13 +1,13 @@
 import { useEffect, useRef, useState } from "react";
 import { ArrowUpRight, ChevronDown, LogOut, UserRound } from "lucide-react";
 import { useTranslation } from "react-i18next";
-import { Link, useNavigate } from "react-router-dom";
+import { Link, NavLink, useNavigate } from "react-router-dom";
 import { authClient } from "./auth-client";
 import "../styles/navigation-auth.css";
 
 function getInitials(name: string, email: string): string {
   const source = name.trim() || email.split("@")[0] || "MJL";
-  return source.split(/[\s._-]+/).filter(Boolean).slice(0, 2).map((part) => part[0]!.toUpperCase()).join("");
+  return source.split(/[\\s._-]+/).filter(Boolean).slice(0, 2).map((part) => part[0]!.toUpperCase()).join("");
 }
 
 export function AccountMenu({ onNavigate }: { onNavigate?: () => void } = {}) {
@@ -60,11 +60,16 @@ export function AccountMenu({ onNavigate }: { onNavigate?: () => void } = {}) {
 
   if (!session) {
     return (
-      <Link to="/login" className="header-account-login" onClick={onNavigate}>
+      <NavLink
+        to="/login"
+        end
+        className={({ isActive }) => isActive ? "header-account-login is-active" : "header-account-login"}
+        onClick={onNavigate}
+      >
         <UserRound size={15} aria-hidden="true" />
         <span className="header-account-login-label">{t("auth.menu.signIn")}</span>
         <ArrowUpRight className="header-account-login-arrow" size={15} aria-hidden="true" />
-      </Link>
+      </NavLink>
     );
   }
 
