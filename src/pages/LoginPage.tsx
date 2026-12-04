@@ -73,8 +73,8 @@ export function LoginPage() {
     setError("");
     setBusyProvider("telegram");
     try {
-      const result = await authClient.signIn.oauth2({
-        providerId: "telegram-oidc",
+      const result = await authClient.signIn.social({
+        provider: "telegram-oidc",
         scopes: ["openid", "profile"],
         callbackURL: profilePath,
         newUserCallbackURL: profilePath,
