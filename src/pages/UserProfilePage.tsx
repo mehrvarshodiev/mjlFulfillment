@@ -12,6 +12,7 @@ type CustomerProfile = {
   inn: string;
   phone: string;
   telegram: string;
+  telegramVerified: boolean;
   marketplaces: Marketplace[];
   fulfillmentModel: FulfillmentModel;
 };
@@ -22,6 +23,7 @@ const emptyProfile: CustomerProfile = {
   inn: "",
   phone: "",
   telegram: "",
+  telegramVerified: false,
   marketplaces: [],
   fulfillmentModel: "FBO"
 };
@@ -40,6 +42,7 @@ function normalizeProfile(value: unknown): CustomerProfile {
     inn: typeof row.inn === "string" ? row.inn : "",
     phone: typeof row.phone === "string" ? row.phone : "",
     telegram: typeof row.telegram === "string" ? row.telegram : "",
+    telegramVerified: row.telegramVerified === true,
     marketplaces: Array.isArray(row.marketplaces)
       ? row.marketplaces.filter((item): item is Marketplace => item === "wildberries" || item === "ozon")
       : [],
@@ -58,6 +61,9 @@ export function UserProfilePage() {
   const [signOutError, setSignOutError] = useState(false);
   const [feedback, setFeedback] = useState<"saved" | "loadError" | "saveError" | "required" | "">("");
   const [linkedProviders, setLinkedProviders] = useState<string[]>([]);
+  const [telegramCandidate, setTelegramCandidate] = useState("");
+  const [telegramBusy, setTelegramBusy] = useState(false);
+  const [telegramMessage, setTelegramMessage] = useState<"verified" | "failed" | "cancelled" | "mismatch" | "alreadyLinked" | "">("");
 
   useEffect(() => {
     let active = true;
@@ -66,7 +72,11 @@ export function UserProfilePage() {
         const response = await fetch("/api/customer-profile", { credentials: "include", cache: "no-store" });
         const result = await response.json() as { ok?: boolean; profile?: unknown };
         if (!response.ok || !result.ok) throw new Error("profile_load_failed");
-        if (active) setProfile(normalizeProfile(result.profile));
+        if (active) {
+          const loadedProfile = normalizeProfile(result.profile);
+          setProfile(loadedProfile);
+          setTelegramCandidate(loadedProfile.telegram ? `@${loadedProfile.telegram}` : "");
+        }
       } catch {
         if (active) setFeedback("loadError");
       } finally {
@@ -74,6 +84,49 @@ export function UserProfilePage() {
       }
     }
     void load();
+    return () => { active = false; };
+  }, []);
+
+  useEffect(() => {
+    const params = new URLSearchParams(window.location.search);
+    const verification = params.get("telegramVerification");
+    const username = (params.get("telegramUsername") || "").replace(/^@/, "").toLowerCase();
+    if (!verification) return;
+
+    params.delete("telegramVerification");
+    params.delete("telegramUsername");
+    const query = params.toString();
+    window.history.replaceState(
+      window.history.state,
+      "",
+      `${window.location.pathname}${query ? `?${query}` : ""}${window.location.hash}`
+    );
+
+    if (verification !== "success" || !/^[a-z][a-z0-9_]{4,31}$/.test(username)) {
+      setTelegramMessage(verification === "cancelled" ? "cancelled" : verification === "mismatch" ? "mismatch" : "failed");
+      return;
+    }
+
+    let active = true;
+    setTelegramBusy(true);
+    fetch("/api/telegram-link", { method: "POST", credentials: "include" })
+      .then(async (response) => {
+        const result = await response.json() as { ok?: boolean; code?: string; telegram?: string; verified?: boolean };
+        if (!response.ok || !result.ok) {
+          if (result.code === "telegram_already_linked") throw new Error("alreadyLinked");
+          throw new Error("failed");
+        }
+        if (active) {
+          setProfile((current) => ({ ...current, telegram: result.telegram || username, telegramVerified: true }));
+          setTelegramCandidate(`@${result.telegram || username}`);
+          setTelegramMessage("verified");
+        }
+      })
+      .catch((error: unknown) => {
+        if (active) setTelegramMessage(error instanceof Error && error.message === "alreadyLinked" ? "alreadyLinked" : "failed");
+      })
+      .finally(() => { if (active) setTelegramBusy(false); });
+
     return () => { active = false; };
   }, []);
 
@@ -97,6 +150,17 @@ export function UserProfilePage() {
   function update<K extends keyof CustomerProfile>(key: K, value: CustomerProfile[K]) {
     setProfile((current) => ({ ...current, [key]: value }));
     if (feedback) setFeedback("");
+  }
+
+  function beginTelegramLink() {
+    const username = telegramCandidate.trim().replace(/^@/, "").toLowerCase();
+    if (!/^[a-z][a-z0-9_]{4,31}$/.test(username)) {
+      setTelegramMessage("failed");
+      return;
+    }
+    setTelegramMessage("");
+    const params = new URLSearchParams({ username, returnTo: window.location.pathname });
+    window.location.assign(`/api/telegram-auth?${params.toString()}`);
   }
 
   function toggleMarketplace(marketplace: Marketplace) {
@@ -216,10 +280,37 @@ export function UserProfilePage() {
                   <span>{t("auth.profile.phone")} <i>*</i></span>
                   <input type="tel" autoComplete="tel" maxLength={40} value={profile.phone} onChange={(event) => update("phone", event.target.value)} />
                 </label>
-                <label className="profile-field profile-field--full">
-                  <span>{t("auth.profile.telegram")} <small>{t("auth.profile.telegramHint")}</small></span>
-                  <input autoComplete="off" maxLength={40} value={profile.telegram} onChange={(event) => update("telegram", event.target.value)} placeholder="@username" />
-                </label>
+                <div className="profile-field profile-field--full">
+                  <label htmlFor="profile-telegram-candidate">
+                    <span>{t("auth.profile.telegram")} <small>{t("auth.profile.telegramHint")}</small></span>
+                    <input
+                      id="profile-telegram-candidate"
+                      autoComplete="off"
+                      maxLength={40}
+                      value={telegramCandidate}
+                      onChange={(event) => setTelegramCandidate(event.target.value)}
+                      placeholder="@username"
+                    />
+                  </label>
+                  <div className="profile-telegram-actions">
+                    <button type="button" className="contacts-telegram-verify" onClick={beginTelegramLink} disabled={telegramBusy || saving}>
+                      {telegramBusy ? <LoaderCircleIcon /> : <ShieldCheck size={15} />}
+                      {telegramBusy ? t("auth.profile.saving") : t("auth.profile.telegramVerify", "Подтвердить Telegram")}
+                    </button>
+                    {profile.telegramVerified && profile.telegram && (
+                      <span className="profile-verification is-verified"><BadgeCheck size={14} />@{profile.telegram} · {t("auth.profile.telegramVerified", "Подтверждён")}</span>
+                    )}
+                  </div>
+                  {telegramMessage && (
+                    <p className={telegramMessage === "verified" ? "profile-feedback is-success" : "profile-feedback is-error"} role="status">
+                      {telegramMessage === "verified" ? t("auth.profile.telegramVerified", "Telegram подтверждён и привязан")
+                        : telegramMessage === "alreadyLinked" ? t("auth.profile.telegramAlreadyLinked", "Этот Telegram уже привязан к другому аккаунту")
+                        : telegramMessage === "cancelled" ? t("auth.profile.telegramCancelled", "Проверка отменена")
+                        : telegramMessage === "mismatch" ? t("auth.profile.telegramMismatch", "Username не совпадает с аккаунтом Telegram")
+                        : t("auth.profile.telegramFailed", "Не удалось подтвердить Telegram. Попробуйте ещё раз.")}
+                    </p>
+                  )}
+                </div>
 
                 <div className="profile-field profile-field--full">
                   <span>{t("auth.profile.marketplaces")} <small>{t("auth.profile.marketplaceHint")}</small></span>
