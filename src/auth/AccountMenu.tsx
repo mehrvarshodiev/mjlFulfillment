@@ -14,7 +14,8 @@ export function AccountMenu({ onNavigate }: { onNavigate?: () => void } = {}) {
   const { t } = useTranslation();
   const navigate = useNavigate();
   const { pathname } = useLocation();
-  const isLoginPage = pathname === "/login" || pathname === "/login/";
+  const normalizedPathname = pathname.replace(/\\/+$/, "").toLowerCase() || "/";
+  const isLoginPage = normalizedPathname === "/login";
   const rootRef = useRef<HTMLDivElement>(null);
   const [open, setOpen] = useState(false);
   const [signingOut, setSigningOut] = useState(false);
@@ -66,6 +67,14 @@ export function AccountMenu({ onNavigate }: { onNavigate?: () => void } = {}) {
         to="/login"
         className={isLoginPage ? "header-account-login is-active" : "header-account-login"}
         aria-current={isLoginPage ? "page" : undefined}
+        data-route-active={isLoginPage ? "true" : undefined}
+        style={isLoginPage ? {
+          background: "linear-gradient(115deg, #155eef 0%, #1746a2 58%, #102f70 100%)",
+          border: "2px solid #bfdbfe",
+          color: "#ffffff",
+          boxShadow: "0 0 0 4px rgba(59, 130, 246, 0.32), 0 10px 28px rgba(21, 94, 239, 0.42), inset 0 1px 0 rgba(255,255,255,0.28)",
+          transform: "translateY(-1px)",
+        } : undefined}
         onClick={onNavigate}
       >
         <UserRound size={15} aria-hidden="true" />
