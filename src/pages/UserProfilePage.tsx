@@ -117,8 +117,12 @@ export function UserProfilePage() {
           throw new Error("failed");
         }
         if (active) {
-          setProfile((current) => ({ ...current, telegram: result.telegram || username, telegramVerified: true }));
-          setTelegramCandidate(`@${result.telegram || username}`);
+          const profileResponse = await fetch("/api/customer-profile", { credentials: "include", cache: "no-store" });
+          const profileResult = await profileResponse.json() as { ok?: boolean; profile?: unknown };
+          if (!profileResponse.ok || !profileResult.ok) throw new Error("failed");
+          const linkedProfile = normalizeProfile(profileResult.profile);
+          setProfile(linkedProfile);
+          setTelegramCandidate(`@${linkedProfile.telegram || result.telegram || username}`);
           setTelegramMessage("verified");
         }
       })
