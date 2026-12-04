@@ -153,7 +153,7 @@ function readCookie(req: AuthRequest, secret: string): AuthSession | null {
 
 function safeReturnPath(value: string | null): string {
   const candidate = value ?? "/contacts";
-  return /^\/(?:en\/|zh\/|ky\/|kk\/|uz\/|tg\/)?contacts\/?$/.test(candidate)
+  return /^\/(?:en\/|zh\/|ky\/|kk\/|uz\/|tg\/)?(?:contacts|userprofile)\/?$/.test(candidate)
     ? candidate
     : "/contacts";
 }
