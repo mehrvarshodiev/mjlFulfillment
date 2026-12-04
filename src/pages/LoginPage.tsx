@@ -18,7 +18,7 @@ export function LoginPage() {
   const localizedLoginPath = localizedLanguages.has(language) ? `/${language}/login` : "/login";
   const providerError = new URLSearchParams(location.search).has("error");
   const [authMethods, setAuthMethods] = useState<{ google: boolean; yandex: boolean; telegram: boolean; magicLink: boolean } | null>(null);
-  const [busy, setBusy] = useState(false);
+  const [busyProvider, setBusyProvider] = useState<"google" | "telegram" | null>(null);
   const [error, setError] = useState("");
 
   useEffect(() => {
@@ -32,7 +32,7 @@ export function LoginPage() {
         if (active) setAuthMethods({
           google: config.google === true,
           yandex: false,
-          telegram: false,
+          telegram: config.telegram === true,
           magicLink: false
         });
       })
@@ -46,7 +46,7 @@ export function LoginPage() {
 
   async function signInWithGoogle() {
     setError("");
-    setBusy(true);
+    setBusyProvider("google");
     try {
       const result = await authClient.signIn.social({
         provider: "google",
@@ -65,7 +65,33 @@ export function LoginPage() {
       const message = cause instanceof Error ? cause.message.slice(0, 180) : "Unknown client error";
       setError(`Google sign-in request failed: ${message}`);
     } finally {
-      setBusy(false);
+      setBusyProvider(null);
+    }
+  }
+
+  async function signInWithTelegram() {
+    setError("");
+    setBusyProvider("telegram");
+    try {
+      const result = await authClient.signIn.social({
+        provider: "telegram-oidc",
+        scopes: ["openid", "profile"],
+        callbackURL: profilePath,
+        newUserCallbackURL: profilePath,
+        errorCallbackURL: localizedLoginPath
+      });
+      if (result.error) {
+        const details = result.error as { code?: unknown; message?: unknown; status?: unknown };
+        const code = typeof details.code === "string" ? details.code : "TELEGRAM_OAUTH_REQUEST_FAILED";
+        const message = typeof details.message === "string" ? details.message.slice(0, 180) : "";
+        const status = typeof details.status === "number" ? ` (HTTP ${details.status})` : "";
+        setError(`Telegram sign-in: ${code}${status}${message ? ` — ${message}` : ""}`);
+      }
+    } catch (cause) {
+      const message = cause instanceof Error ? cause.message.slice(0, 180) : "Unknown client error";
+      setError(`Telegram sign-in request failed: ${message}`);
+    } finally {
+      setBusyProvider(null);
     }
   }
 
@@ -107,11 +133,11 @@ export function LoginPage() {
                   className="auth-social-button auth-social-button--google"
                   type="button"
                   onClick={signInWithGoogle}
-                  disabled={busy || !authMethods.google}
+                  disabled={busyProvider !== null || !authMethods.google}
                   title={!authMethods.google ? t("auth.login.providerSetupRequired") : undefined}
                   aria-describedby={!authMethods.google ? "auth-google-status" : undefined}
                 >
-                  {busy ? <LoaderCircle className="auth-spinner-icon" size={19} /> : <span className="auth-provider-mark auth-google-mark" aria-hidden="true">G</span>}
+                  {busyProvider === "google" ? <LoaderCircle className="auth-spinner-icon" size={19} /> : <span className="auth-provider-mark auth-google-mark" aria-hidden="true">G</span>}
                   <span className="auth-provider-copy">
                     <strong>{t("auth.login.google")}</strong>
                     <small>{t("auth.login.googleHint")}</small>
@@ -135,16 +161,17 @@ export function LoginPage() {
                 <button
                   className="auth-social-button auth-social-button--telegram"
                   type="button"
-                  disabled
-                  title={t("auth.login.providerSetupRequired")}
-                  aria-describedby="auth-telegram-status"
+                  onClick={signInWithTelegram}
+                  disabled={busyProvider !== null || !authMethods.telegram}
+                  title={!authMethods.telegram ? t("auth.login.providerSetupRequired") : undefined}
+                  aria-describedby={!authMethods.telegram ? "auth-telegram-status" : undefined}
                 >
-                  <span className="auth-provider-mark auth-telegram-mark" aria-hidden="true">➤</span>
+                  {busyProvider === "telegram" ? <LoaderCircle className="auth-spinner-icon" size={19} /> : <span className="auth-provider-mark auth-telegram-mark" aria-hidden="true">➤</span>}
                   <span className="auth-provider-copy">
                     <strong>{t("auth.login.telegram")}</strong>
                     <small>{t("auth.login.telegramHint")}</small>
                   </span>
-                  <span className="auth-provider-status" id="auth-telegram-status">{t("auth.login.notConfigured")}</span>
+                  {!authMethods.telegram && <span className="auth-provider-status" id="auth-telegram-status">{t("auth.login.notConfigured")}</span>}
                 </button>
               </div>
 

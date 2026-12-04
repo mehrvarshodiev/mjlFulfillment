@@ -15,6 +15,9 @@ export default function handler(_req: ApiRequest, res: ApiResponse) {
     google: Boolean(process.env.GOOGLE_CLIENT_ID && process.env.GOOGLE_CLIENT_SECRET),
     yandex: false,
     magicLink: false,
-    telegram: false
+    telegram: Boolean(
+      (process.env.TELEGRAM_OIDC_CLIENT_ID || process.env.TELEGRAM_LOGIN_CLIENT_ID) &&
+      (process.env.TELEGRAM_OIDC_CLIENT_SECRET || process.env.TELEGRAM_LOGIN_CLIENT_SECRET)
+    )
   });
 }

@@ -106,7 +106,7 @@ export function AccountMenu({ onNavigate }: { onNavigate?: () => void } = {}) {
         <div className="account-dropdown" role="menu" aria-label={t("auth.menu.open")}>
           <div className="account-dropdown-user">
             <strong>{name}</strong>
-            <span>{session.user.email}</span>
+            <span>{session.user.email.endsWith("@telegram.mjlfulfillment.invalid") ? t("auth.login.telegram", "Telegram") : session.user.email}</span>
           </div>
           <Link to="/userprofile" className="account-dropdown-link" role="menuitem" onClick={() => { setOpen(false); onNavigate?.(); }}>
             <UserRound size={16} aria-hidden="true" />

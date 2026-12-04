@@ -179,7 +179,7 @@ export function UserProfilePage() {
             : <span className="profile-avatar profile-avatar--initials">{getInitials(userName, userEmail)}</span>}
           <div className="profile-identity-copy">
             <h2>{userName}</h2>
-            <span><Mail size={14} />{userEmail}</span>
+            <span><Mail size={14} />{userEmail.endsWith("@telegram.mjlfulfillment.invalid") ? t("auth.login.telegram", "Telegram") : userEmail}</span>
           </div>
         </div>
         <div className={session?.user.emailVerified ? "profile-verification is-verified" : "profile-verification"}>
