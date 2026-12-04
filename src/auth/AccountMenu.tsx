@@ -7,14 +7,14 @@ import "../styles/navigation-auth.css";
 
 function getInitials(name: string, email: string): string {
   const source = name.trim() || email.split("@")[0] || "MJL";
-  return source.split(/[\\s._-]+/).filter(Boolean).slice(0, 2).map((part) => part[0]!.toUpperCase()).join("");
+  return source.split(/[\s._-]+/).filter(Boolean).slice(0, 2).map((part) => part[0]!.toUpperCase()).join("");
 }
 
 export function AccountMenu({ onNavigate }: { onNavigate?: () => void } = {}) {
   const { t } = useTranslation();
   const navigate = useNavigate();
   const { pathname } = useLocation();
-  const normalizedPathname = pathname.replace(/\\/+$/, "").toLowerCase() || "/";
+  const normalizedPathname = pathname.replace(/\/+$/, "").toLowerCase() || "/";
   const isLoginPage = normalizedPathname === "/login";
   const rootRef = useRef<HTMLDivElement>(null);
   const [open, setOpen] = useState(false);
