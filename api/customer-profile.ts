@@ -153,6 +153,7 @@ export default async function handler(req: ApiRequest, res: ApiResponse) {
       inn: clean(body.inn, 12).replace(/\D/g, ""),
       phone: clean(body.phone, 40),
       telegram: "",
+      telegramVerified: false,
       marketplaces,
       fulfillmentModel: fulfillmentModel ?? "FBO"
     };
