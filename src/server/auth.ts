@@ -82,7 +82,7 @@ export const auth = betterAuth({
               clientId: telegramClientId!,
               clientSecret: telegramClientSecret!,
               discoveryUrl: "https://oauth.telegram.org/.well-known/openid-configuration",
-              redirectURI: `${baseURL}/api/auth/oauth2/callback/telegram-oidc`,
+              redirectURI: `${baseURL}/api/auth/callback/telegram-oidc`,
               scopes: ["openid", "profile"],
               pkce: true,
               authentication: "basic",
