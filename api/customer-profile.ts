@@ -15,6 +15,7 @@ type CustomerProfile = {
   inn: string;
   phone: string;
   telegram: string;
+  telegramVerified: boolean;
   marketplaces: Marketplace[];
   fulfillmentModel: FulfillmentModel;
 };
@@ -85,6 +86,7 @@ function toProfile(row: Record<string, unknown>): CustomerProfile {
     inn: String(row.inn ?? ""),
     phone: String(row.phone ?? ""),
     telegram: String(row.telegram ?? ""),
+    telegramVerified: Boolean(row.telegram_user_id),
     marketplaces: normalizeMarketplaces(marketplaces),
     fulfillmentModel: row.fulfillment_model === "FBS" ? "FBS" : "FBO"
   };
@@ -126,12 +128,15 @@ export default async function handler(req: ApiRequest, res: ApiResponse) {
       created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
       updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
     )`;
+    await sql`ALTER TABLE mjl_customer_profiles ADD COLUMN IF NOT EXISTS telegram_user_id TEXT`;
+    await sql`CREATE UNIQUE INDEX IF NOT EXISTS mjl_customer_profiles_telegram_user_id_unique
+      ON mjl_customer_profiles (telegram_user_id) WHERE telegram_user_id IS NOT NULL`;
 
     if (req.method === "GET") {
       await sql`INSERT INTO mjl_customer_profiles (user_id, contact_name)
         VALUES (${session.user.id}, ${session.user.name || ""})
         ON CONFLICT (user_id) DO NOTHING`;
-      const rows = await sql`SELECT contact_name, company_name, inn, phone, telegram, marketplaces, fulfillment_model
+      const rows = await sql`SELECT contact_name, company_name, inn, phone, telegram, telegram_user_id, marketplaces, fulfillment_model
         FROM mjl_customer_profiles WHERE user_id = ${session.user.id} LIMIT 1`;
       if (!rows[0]) return res.status(404).json({ ok: false, code: "profile_not_found" });
       return res.status(200).json({ ok: true, profile: toProfile(rows[0] as Record<string, unknown>) });
@@ -147,7 +152,8 @@ export default async function handler(req: ApiRequest, res: ApiResponse) {
       companyName: clean(body.companyName, 180),
       inn: clean(body.inn, 12).replace(/\D/g, ""),
       phone: clean(body.phone, 40),
-      telegram: clean(body.telegram, 40).replace(/^@/, ""),
+      telegram: "",
+      telegramVerified: false,
       marketplaces,
       fulfillmentModel: fulfillmentModel ?? "FBO"
     };
@@ -158,7 +164,6 @@ export default async function handler(req: ApiRequest, res: ApiResponse) {
       !profile.phone ||
       profile.phone.replace(/\D/g, "").length < 7 ||
       (profile.inn && !/^(?:\d{10}|\d{12})$/.test(profile.inn)) ||
-      (profile.telegram && !/^[A-Za-z0-9_]{5,32}$/.test(profile.telegram)) ||
       marketplaces.length === 0 ||
       !fulfillmentModel
     ) {
@@ -175,11 +180,10 @@ export default async function handler(req: ApiRequest, res: ApiResponse) {
         company_name = EXCLUDED.company_name,
         inn = EXCLUDED.inn,
         phone = EXCLUDED.phone,
-        telegram = EXCLUDED.telegram,
         marketplaces = EXCLUDED.marketplaces,
         fulfillment_model = EXCLUDED.fulfillment_model,
         updated_at = NOW()
-      RETURNING contact_name, company_name, inn, phone, telegram, marketplaces, fulfillment_model`;
+      RETURNING contact_name, company_name, inn, phone, telegram, telegram_user_id, marketplaces, fulfillment_model`;
 
     return res.status(200).json({
       ok: true,

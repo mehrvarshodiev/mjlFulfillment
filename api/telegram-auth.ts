@@ -153,7 +153,7 @@ function readCookie(req: AuthRequest, secret: string): AuthSession | null {
 
 function safeReturnPath(value: string | null): string {
   const candidate = value ?? "/contacts";
-  return /^\/(?:en\/|zh\/|ky\/|kk\/|uz\/|tg\/)?contacts\/?$/.test(candidate)
+  return /^\/(?:en\/|zh\/|ky\/|kk\/|uz\/|tg\/)?(?:contacts|userprofile)\/?$/.test(candidate)
     ? candidate
     : "/contacts";
 }
@@ -240,38 +240,49 @@ async function verifyIdToken(
   return claims;
 }
 
-function createProofCookie(username: string, secret: string): string {
+function createProofCookie(username: string, telegramUserId: string, secret: string): string {
   const payload = encodeJson({
     username,
+    telegramUserId,
     exp: Math.floor(Date.now() / 1000) + PROOF_TTL_SECONDS
   });
   const signature = hmac(payload, secret).toString("base64url");
   return `${COOKIE_NAME}=${payload}.${signature}; Max-Age=${PROOF_TTL_SECONDS}; Path=/api; HttpOnly; Secure; SameSite=Lax`;
 }
 
-export function verifyTelegramProof(cookieHeader: string | string[] | undefined, expectedUsername: string): boolean {
+export function getVerifiedTelegramProof(cookieHeader: string | string[] | undefined): { username: string; telegramUserId: string } | null {
   const secret = process.env.TELEGRAM_LOGIN_CLIENT_SECRET?.trim();
-  if (!secret) return false;
+  if (!secret) return null;
 
   const cookies = headerValue(cookieHeader);
   const encoded = cookies.split(";").map((part) => part.trim())
     .find((part) => part.startsWith(`${COOKIE_NAME}=`))
     ?.slice(COOKIE_NAME.length + 1);
-  if (!encoded) return false;
+  if (!encoded) return null;
 
   const [payload, signature] = encoded.split(".");
-  if (!payload || !signature) return false;
+  if (!payload || !signature) return null;
   const actual = Buffer.from(signature, "base64url");
-  if (!safeEqual(hmac(payload, secret), actual)) return false;
+  if (!safeEqual(hmac(payload, secret), actual)) return null;
 
-  const ticket = decodeJson<{ username?: string; exp?: number }>(payload);
-  return Boolean(
-    ticket &&
-    ticket.username === expectedUsername.toLowerCase() &&
-    typeof ticket.exp === "number" &&
-    ticket.exp > Math.floor(Date.now() / 1000) &&
-    ticket.exp <= Math.floor(Date.now() / 1000) + PROOF_TTL_SECONDS + 30
-  );
+  const ticket = decodeJson<{ username?: string; telegramUserId?: string; exp?: number }>(payload);
+  const now = Math.floor(Date.now() / 1000);
+  if (
+    !ticket ||
+    !ticket.username ||
+    !ticket.telegramUserId ||
+    !/^\\d+$/.test(ticket.telegramUserId) ||
+    typeof ticket.exp !== "number" ||
+    ticket.exp <= now ||
+    ticket.exp > now + PROOF_TTL_SECONDS + 30
+  ) return null;
+
+  return { username: ticket.username, telegramUserId: ticket.telegramUserId };
+}
+
+export function verifyTelegramProof(cookieHeader: string | string[] | undefined, expectedUsername: string): boolean {
+  const proof = getVerifiedTelegramProof(cookieHeader);
+  return Boolean(proof && proof.username === expectedUsername.toLowerCase());
 }
 
 export default async function handler(req: AuthRequest, res: AuthResponse) {
@@ -387,7 +398,7 @@ export default async function handler(req: AuthRequest, res: AuthResponse) {
       session.returnTo,
       "success",
       { telegramUsername: verifiedUsername },
-      createProofCookie(verifiedUsername, settings.clientSecret)
+      createProofCookie(verifiedUsername, String(claims.sub), settings.clientSecret)
     );
   } catch {
     return returnToForm(res, settings.redirectOrigin, session.returnTo, "failed");
