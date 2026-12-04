@@ -85,7 +85,7 @@ export const auth = betterAuth({
               redirectURI: `${baseURL}/api/auth/callback/telegram-oidc`,
               scopes: ["openid", "profile"],
               pkce: true,
-              authentication: "basic",
+              tokenEndpointAuth: { method: "client_secret_basic" },
               mapProfileToUser: (profile) => {
                 const telegramId = String(profile.sub ?? profile.id ?? "");
                 if (!telegramId) throw new Error("Telegram did not return a stable account identifier.");
