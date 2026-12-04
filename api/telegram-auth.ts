@@ -271,7 +271,7 @@ export function getVerifiedTelegramProof(cookieHeader: string | string[] | undef
     !ticket ||
     !ticket.username ||
     !ticket.telegramUserId ||
-    !/^\\d+$/.test(ticket.telegramUserId) ||
+    !/^\d+$/.test(ticket.telegramUserId) ||
     typeof ticket.exp !== "number" ||
     ticket.exp <= now ||
     ticket.exp > now + PROOF_TTL_SECONDS + 30
