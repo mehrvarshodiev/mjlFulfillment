@@ -46,9 +46,10 @@ const database = new Pool({
 });
 
 const googleConfigured = Boolean(process.env.GOOGLE_CLIENT_ID && process.env.GOOGLE_CLIENT_SECRET);
-const telegramConfigured = Boolean(
-  process.env.TELEGRAM_OIDC_CLIENT_ID && process.env.TELEGRAM_OIDC_CLIENT_SECRET
-);
+// Reuse the BotFather OIDC credentials already used by the Telegram username-verification flow.
+const telegramClientId = process.env.TELEGRAM_OIDC_CLIENT_ID || process.env.TELEGRAM_LOGIN_CLIENT_ID;
+const telegramClientSecret = process.env.TELEGRAM_OIDC_CLIENT_SECRET || process.env.TELEGRAM_LOGIN_CLIENT_SECRET;
+const telegramConfigured = Boolean(telegramClientId && telegramClientSecret);
 
 export const auth = betterAuth({
   appName: "MJL Fulfillment",
@@ -78,8 +79,8 @@ export const auth = betterAuth({
           config: [
             {
               providerId: "telegram-oidc",
-              clientId: process.env.TELEGRAM_OIDC_CLIENT_ID!,
-              clientSecret: process.env.TELEGRAM_OIDC_CLIENT_SECRET!,
+              clientId: telegramClientId!,
+              clientSecret: telegramClientSecret!,
               discoveryUrl: "https://oauth.telegram.org/.well-known/openid-configuration",
               redirectURI: `${baseURL}/api/auth/oauth2/callback/telegram-oidc`,
               scopes: ["openid", "profile"],
