@@ -1,5 +1,6 @@
 import { Pool } from "@neondatabase/serverless";
 import { betterAuth } from "better-auth";
+import { genericOAuth } from "better-auth/plugins";
 
 const databaseUrl = process.env.DATABASE_URL;
 const authSecret = process.env.BETTER_AUTH_SECRET;
@@ -45,6 +46,9 @@ const database = new Pool({
 });
 
 const googleConfigured = Boolean(process.env.GOOGLE_CLIENT_ID && process.env.GOOGLE_CLIENT_SECRET);
+const telegramConfigured = Boolean(
+  process.env.TELEGRAM_OIDC_CLIENT_ID && process.env.TELEGRAM_OIDC_CLIENT_SECRET
+);
 
 export const auth = betterAuth({
   appName: "MJL Fulfillment",
@@ -68,6 +72,39 @@ export const auth = betterAuth({
         }
       }
     : {},
+  plugins: telegramConfigured
+    ? [
+        genericOAuth({
+          config: [
+            {
+              providerId: "telegram-oidc",
+              clientId: process.env.TELEGRAM_OIDC_CLIENT_ID!,
+              clientSecret: process.env.TELEGRAM_OIDC_CLIENT_SECRET!,
+              discoveryUrl: "https://oauth.telegram.org/.well-known/openid-configuration",
+              redirectURI: `${baseURL}/api/auth/oauth2/callback/telegram-oidc`,
+              scopes: ["openid", "profile"],
+              pkce: true,
+              authentication: "basic",
+              mapProfileToUser: (profile) => {
+                const telegramId = String(profile.sub ?? profile.id ?? "");
+                if (!telegramId) throw new Error("Telegram did not return a stable account identifier.");
+                const username = typeof profile.preferred_username === "string"
+                  ? profile.preferred_username
+                  : "";
+                const fullName = typeof profile.name === "string" ? profile.name.trim() : "";
+                const name = fullName || (username ? `@${username}` : `Telegram user ${telegramId}`);
+                return {
+                  email: `telegram-${telegramId}@telegram.mjlfulfillment.invalid`,
+                  name,
+                  image: typeof profile.picture === "string" ? profile.picture : undefined,
+                  emailVerified: false
+                };
+              }
+            }
+          ]
+        })
+      ]
+    : [],
   session: {
     expiresIn: 60 * 60 * 24 * 30,
     updateAge: 60 * 60 * 24
