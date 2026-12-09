@@ -82,10 +82,43 @@ export const auth = betterAuth({
               clientId: telegramClientId!,
               clientSecret: telegramClientSecret!,
               discoveryUrl: "https://oauth.telegram.org/.well-known/openid-configuration",
+              requireIdTokenVerification: true,
               redirectURI: `${baseURL}/api/auth/callback/telegram-oidc`,
               scopes: ["openid", "profile"],
               pkce: true,
               tokenEndpointAuth: { method: "client_secret_basic" },
+              // Telegram puts profile claims in the verified ID token and has no UserInfo endpoint.
+              // Better Auth verifies signature, issuer, audience and nonce before invoking this callback.
+              getUserInfo: async (tokens) => {
+                const idToken = tokens.idToken;
+                const payloadPart = idToken?.split(".")[1];
+                if (!payloadPart) return null;
+
+                try {
+                  const claims = JSON.parse(Buffer.from(payloadPart, "base64url").toString("utf8")) as {
+                    sub?: unknown;
+                    name?: unknown;
+                    preferred_username?: unknown;
+                    picture?: unknown;
+                  };
+                  if (typeof claims.sub !== "string" || !/^\d+$/.test(claims.sub)) return null;
+
+                  const picture = typeof claims.picture === "string" ? claims.picture : undefined;
+                  return {
+                    id: claims.sub,
+                    sub: claims.sub,
+                    name: typeof claims.name === "string" ? claims.name : "",
+                    preferred_username: typeof claims.preferred_username === "string"
+                      ? claims.preferred_username
+                      : "",
+                    picture,
+                    image: picture,
+                    emailVerified: false
+                  };
+                } catch {
+                  return null;
+                }
+              },
               mapProfileToUser: (profile) => {
                 const telegramId = String(profile.sub ?? profile.id ?? "");
                 if (!telegramId) throw new Error("Telegram did not return a stable account identifier.");
