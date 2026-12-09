@@ -101,7 +101,7 @@ export const auth = betterAuth({
                     preferred_username?: unknown;
                     picture?: unknown;
                   };
-                  if (typeof claims.sub !== "string" || !/^\\d+$/.test(claims.sub)) return null;
+                  if (typeof claims.sub !== "string" || !/^\d+$/.test(claims.sub)) return null;
 
                   const picture = typeof claims.picture === "string" ? claims.picture : undefined;
                   return {
