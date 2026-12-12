@@ -1,4 +1,4 @@
-import type { FulfillmentModel, PackagingType } from "../../data/pricing";
+import type { FulfillmentModel, PackagingType } from "../../data/pricing.js";
 
 export type CalculatorQuoteContext = {
   marketplace: "wb" | "ozon" | "both";
