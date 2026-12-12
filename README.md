@@ -69,7 +69,7 @@ Copy `.env.example` to `.env.local` for local development. Use `BETTER_AUTH_URL=
 - `GOOGLE_CLIENT_ID` and `GOOGLE_CLIENT_SECRET` — Google OAuth credentials.
 - `YANDEX_CLIENT_ID` and `YANDEX_CLIENT_SECRET` — Yandex ID OAuth credentials.
 - `TELEGRAM_OIDC_CLIENT_ID` and `TELEGRAM_OIDC_CLIENT_SECRET` — optional separate Telegram Login OIDC credentials. If omitted, the account login reuses `TELEGRAM_LOGIN_CLIENT_ID` and `TELEGRAM_LOGIN_CLIENT_SECRET` already used by the contact-form Telegram verification.
-- `RESEND_API_KEY` and `AUTH_FROM_EMAIL` — Resend API key and a sender address on a verified domain, used to deliver one-time email sign-in links.
+- Email magic-link delivery is not implemented in the current login flow. `RESEND_API_KEY` and `AUTH_FROM_EMAIL` are not currently consumed by the application; do not configure them expecting email sign-in to become available.
 
 **Never expose these values as `VITE_*` variables.** Keep OAuth secrets, database URLs, Resend keys and the Better Auth secret server-only.
 
@@ -95,12 +95,12 @@ npx auth@latest migrate --yes --config ./src/server/auth.ts
 
 This creates Better Auth's user, session, account and verification tables in Neon. The customer profile table (`mjl_customer_profiles`) is created idempotently by the authenticated profile API on first use. Do not remove or rename the existing CRM tables.
 
-After adding or changing Vercel environment variables and completing the database migration, redeploy the application. Google and Yandex OAuth require their corresponding provider credentials. Telegram uses the official OIDC discovery document at `https://oauth.telegram.org/.well-known/openid-configuration`; register the exact Telegram callback URL above in @BotFather → Login Widget. The existing `TELEGRAM_LOGIN_CLIENT_ID` and `TELEGRAM_LOGIN_CLIENT_SECRET` are reused automatically; set the `TELEGRAM_OIDC_*` aliases only if you want separate credentials. Request the `openid` and `profile` scopes. All providers also require the Better Auth tables and a working production `DATABASE_URL`. Email sign-in requires a verified Resend sender.
+After adding or changing Vercel environment variables and completing the database migration, redeploy the application. Google sign-in requires its corresponding provider credentials. Telegram uses the official OIDC discovery document at `https://oauth.telegram.org/.well-known/openid-configuration`; register the exact Telegram callback URL above in @BotFather → Login Widget. The existing `TELEGRAM_LOGIN_CLIENT_ID` and `TELEGRAM_LOGIN_CLIENT_SECRET` are reused automatically; set the `TELEGRAM_OIDC_*` aliases only if you want separate credentials. Request the `openid` and `profile` scopes. Configured providers also require the Better Auth tables and a working production `DATABASE_URL`. Yandex and email Magic Link are not enabled in the current implementation.
 
 ### Authentication behavior
 
-- Google OAuth and Yandex ID OAuth create or sign in a customer account.
-- Email sign-in uses a single-use Magic Link that expires after 10 minutes; no password is stored or required.
+- Google OAuth is available only when valid Google credentials are configured. Telegram OIDC sign-in is available only when its BotFather credentials are configured.
+- Yandex ID OAuth and email Magic Link sign-in are currently disabled and are not exposed as working login methods in the application.
 - The frontend route guard redirects visitors without a valid session to `/login`; the profile API independently validates the session before reading or writing customer data.
 - Profile fields include contact name, company, optional INN, phone, Telegram username, marketplaces and FBO/FBS model.
 - Requests and shipment history are currently a UI placeholder. A future CRM/shipment API can populate that section without changing authentication.
