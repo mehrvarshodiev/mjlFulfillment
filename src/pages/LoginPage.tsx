@@ -175,7 +175,7 @@ export function LoginPage() {
                 </button>
               </div>
 
-              {!authMethods.google && (
+              {!authMethods.google && !authMethods.telegram && (
                 <p className="auth-error-message" role="status">{t("auth.login.providerUnavailable")}</p>
               )}
             </>

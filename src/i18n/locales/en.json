@@ -150,7 +150,9 @@
       "items": "Number of items",
       "standard": "Standard packaging",
       "protective": "Protective packaging",
-      "custom": "Custom packaging"
+      "custom": "Custom packaging",
+      "pickup": "Seller pickup",
+      "pickupHint": "A one-time charge for collecting goods from the agreed location"
     },
     "eyebrow": "END-TO-END OPERATIONS / 01",
     "heroNote": "One partner — from receiving to marketplace dispatch",

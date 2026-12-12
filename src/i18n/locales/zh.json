@@ -150,7 +150,9 @@
       "items": "商品数量",
       "standard": "标准包装",
       "protective": "防护包装",
-      "custom": "定制包装"
+      "custom": "定制包装",
+      "pickup": "上门取货",
+      "pickupHint": "从约定地点取货的一次性费用"
     },
     "eyebrow": "一站式履约服务 / 01",
     "heroNote": "从货物接收到平台仓发货，一个合作伙伴全程负责",
