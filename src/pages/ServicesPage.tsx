@@ -27,8 +27,8 @@ export function ServicesPage() {
   const [pickup, setPickup] = useState(false);
 
   const estimate = useMemo(
-    () => calculateEstimate({ units, packaging, marking, storageDays, model }),
-    [units, packaging, marking, storageDays, model]
+    () => calculateEstimate({ units, packaging, marking, storageDays, model, pickup }),
+    [units, packaging, marking, storageDays, model, pickup]
   );
 
   const locale = i18n.resolvedLanguage === "zh" ? "zh-CN" : i18n.resolvedLanguage === "en" ? "en-US" : "ru-RU";
@@ -50,7 +50,8 @@ export function ServicesPage() {
     model,
     packaging,
     marking: marking ? "1" : "0",
-    storageDays: String(storageDays)
+    storageDays: String(storageDays),
+    pickup: pickup ? "1" : "0"
   });
   const quoteHref = `/contacts?${quoteParams.toString()}`;
 
@@ -118,7 +119,6 @@ export function ServicesPage() {
             <div className="calculator-field"><label htmlFor="packaging">{t("services.calculator.packaging")}</label><select id="packaging" value={packaging} onChange={event => setPackaging(event.target.value as PackagingType)}><option value="standard">{t("services.calculator.standard")}</option><option value="protective">{t("services.calculator.protective")}</option><option value="custom">{t("services.calculator.custom")}</option></select></div>
             <div className="calculator-field"><div className="field-label-row"><label htmlFor="storage">{t("services.calculator.storageDays")}</label><output>{storageDays} {t("services.calculator.days")}</output></div><input id="storage" className="calculator-range" type="range" min="0" max="60" value={storageDays} onChange={event => setStorageDays(Number(event.target.value))}/><div className="range-ends"><span>0</span><span>60 {t("services.calculator.days")}</span></div></div>
             <label className="marking-toggle"><input type="checkbox" checked={marking} onChange={event => setMarking(event.target.checked)}/><span className="custom-check"><Check size={13}/></span><span>{t("services.calculator.marking")}<small>{t("services.calculator.markingHint")}</small></span></label>
-            <label className="marking-toggle"><input type="checkbox" checked={pickup} onChange={event => setPickup(event.target.checked)}/><span className="custom-check"><Check size={13}/></span><span>Забор груза с рынка или карго<small>ТЯК «Москва», «Садовод», «Южные Ворота» — стоимость уточняется</small></span></label>
             <label className="marking-toggle"><input type="checkbox" checked={pickup} onChange={event => setPickup(event.target.checked)}/><span className="custom-check"><Check size={13}/></span><span>Забор груза с рынка или карго<small>ТЯК «Москва», «Садовод», «Южные Ворота» — стоимость уточняется</small></span></label>
           </div>
           <aside className="calculator-result">
