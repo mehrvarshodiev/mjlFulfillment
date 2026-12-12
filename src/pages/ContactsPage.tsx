@@ -102,6 +102,24 @@ export function ContactsPage() {
       });
 
     const params = new URLSearchParams(window.location.search);
+    const source = params.get("source");
+    if (source === "lead-magnet") {
+      const contact = (params.get("contact") ?? "").trim();
+      if (contact.startsWith("@")) setForm((current) => ({ ...current, telegram: contact.slice(1) }));
+      else if (contact) setForm((current) => ({ ...current, phone: contact }));
+    } else if (source === "calculator") {
+      const units = Number(params.get("units"));
+      const model = params.get("model");
+      const packaging = params.get("packaging");
+      const marketplace = params.get("marketplace");
+      const marking = params.get("marking") === "1";
+      const pickup = params.get("pickup") === "1";
+      if (Number.isInteger(units) && units >= 50 && units <= 10000) {
+        const market = marketplace === "wb" ? "wildberries" : marketplace === "ozon" ? "ozon" : "both";
+        const details = [model, packaging, marking ? "Честный ЗНАК" : "", pickup ? "забор груза" : ""].filter(Boolean).join(", ");
+        setForm((current) => ({ ...current, volume: units.toLocaleString("ru-RU") + " шт.; " + details, marketplace: market }));
+      }
+    }
     const verificationResult = params.get("telegramVerification");
     if (verificationResult) {
       try {
