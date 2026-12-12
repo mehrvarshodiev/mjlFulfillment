@@ -29,7 +29,7 @@ export function HomePage() {
         <div className="eyebrow hero-reveal hero-reveal-1"><span className="status-dot"/>{t("home.eyebrow")}</div>
         <h1 className="hero-reveal hero-reveal-2">{t("home.title")}<span className="hero-period">.</span></h1>
         <p className="hero-description hero-reveal hero-reveal-3">{t("home.description")}</p>
-        <div className="hero-actions hero-reveal hero-reveal-4"><Link to="/services" className="button-primary">{t("home.primaryCta")}<ArrowUpRight size={17}/></Link><Link to="/contacts" className="button-secondary">{t("home.secondaryCta")}</Link></div>
+        <div className="hero-actions hero-reveal hero-reveal-4"><Link to="/services#calculator" className="button-primary">{t("home.primaryCta")}<ArrowUpRight size={17}/></Link><a href={(import.meta.env.VITE_TELEGRAM_URL as string | undefined) || "/contacts?source=home"} target={(import.meta.env.VITE_TELEGRAM_URL as string | undefined) ? "_blank" : undefined} rel="noopener noreferrer" className="button-secondary">{t("common.telegram")}</a></div>
         <div className="hero-note"><ArrowDown size={15}/><span>{t("home.visual.processLabel")}</span></div>
       </div>
       <div className="hero-visual hero-visual-reveal">
@@ -45,12 +45,7 @@ export function HomePage() {
       <div className="hero-index">01 <span>—</span> 04</div>
     </section>
 
-    <section className="metrics-strip" aria-label={t("home.proof.ariaLabel")}><div className="section-wrap metrics-grid">
-      <div><strong>{t("home.proof.operationsValue")}</strong><small>{t("home.proof.operationsLabel")}</small></div>
-      <div><strong>{t("home.proof.modelsValue")}</strong><small>{t("home.proof.modelsLabel")}</small></div>
-      <div><strong>{t("home.proof.channelsValue")}</strong><small>{t("home.proof.channelsLabel")}</small></div>
-      <div><strong>{t("home.proof.planValue")}</strong><small>{t("home.proof.planLabel")}</small></div>
-    </div></section>
+    <WarehouseProof />
 
     <section className="seller-value-section section-wrap" aria-labelledby="seller-value-title">
       <div className="seller-value-heading">
