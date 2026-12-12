@@ -10,7 +10,7 @@ export const pricing = {
     custom: 25,
   } satisfies Record<PackagingType, number>,
   markingPerUnit: 5,
-  storagePerUnitPerDay: 0.5,
+  storagePerUnitPerDay: 0.5,\n  pickupFee: 2500,
   dispatchPerUnit: {
     FBO: 4,
     FBS: 10,
