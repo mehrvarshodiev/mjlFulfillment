@@ -34,10 +34,37 @@ type FormState = {
   website: string;
 };
 
+type CalculatorContext = {
+  marketplace: "wb" | "ozon" | "both";
+  model: "FBO" | "FBS";
+  units: number;
+  packaging: "standard" | "protective" | "custom";
+  marking: boolean;
+  storageDays: number;
+  pickup: boolean;
+};
+
 type SavedForm = {
   form: FormState;
   consent: boolean;
+  calculator?: CalculatorContext | null;
 };
+
+function isCalculatorContext(value: unknown): value is CalculatorContext {
+  if (!value || typeof value !== "object" || Array.isArray(value)) return false;
+  const candidate = value as Record<string, unknown>;
+  return (
+    ["wb", "ozon", "both"].includes(String(candidate.marketplace)) &&
+    ["FBO", "FBS"].includes(String(candidate.model)) &&
+    ["standard", "protective", "custom"].includes(String(candidate.packaging)) &&
+    typeof candidate.units === "number" && Number.isInteger(candidate.units) &&
+    candidate.units >= 10 && candidate.units <= 5000 && candidate.units % 10 === 0 &&
+    typeof candidate.storageDays === "number" && Number.isInteger(candidate.storageDays) &&
+    candidate.storageDays >= 0 && candidate.storageDays <= 60 &&
+    typeof candidate.marking === "boolean" &&
+    typeof candidate.pickup === "boolean"
+  );
+}
 
 type TelegramVerification = "idle" | "loading" | "verified" | "invalid" | "error" | "cancelled" | "mismatch";
 
@@ -87,6 +114,7 @@ export function ContactsPage() {
   const [verifiedUsername, setVerifiedUsername] = useState("");
   const [showSuccessModal, setShowSuccessModal] = useState(false);
   const [leadId, setLeadId] = useState("");
+  const [calculatorContext, setCalculatorContext] = useState<CalculatorContext | null>(null);
   const modalCloseRef = useRef<HTMLButtonElement>(null);
   const successModalRef = useRef<HTMLElement>(null);
 
@@ -108,16 +136,34 @@ export function ContactsPage() {
       if (contact.startsWith("@")) setForm((current) => ({ ...current, telegram: contact.slice(1) }));
       else if (contact) setForm((current) => ({ ...current, phone: contact }));
     } else if (source === "calculator") {
-      const units = Number(params.get("units"));
-      const model = params.get("model");
-      const packaging = params.get("packaging");
-      const marketplace = params.get("marketplace");
-      const marking = params.get("marking") === "1";
-      const pickup = params.get("pickup") === "1";
-      if (Number.isInteger(units) && units >= 50 && units <= 10000) {
-        const market = marketplace === "wb" ? "wildberries" : marketplace === "ozon" ? "ozon" : "both";
-        const details = [model, packaging, marking ? "Честный ЗНАК" : "", pickup ? "забор груза" : ""].filter(Boolean).join(", ");
-        setForm((current) => ({ ...current, volume: units.toLocaleString("ru-RU") + " шт.; " + details, marketplace: market }));
+      const candidate = {
+        marketplace: params.get("marketplace"),
+        model: params.get("model"),
+        units: Number(params.get("units")),
+        packaging: params.get("packaging"),
+        marking: params.get("marking") === "1",
+        storageDays: Number(params.get("storageDays")),
+        pickup: params.get("pickup") === "1"
+      };
+      if (
+        ["0", "1"].includes(params.get("marking") ?? "") &&
+        ["0", "1"].includes(params.get("pickup") ?? "") &&
+        isCalculatorContext(candidate)
+      ) {
+        setCalculatorContext(candidate);
+        const market = candidate.marketplace === "wb" ? "wildberries" : candidate.marketplace === "ozon" ? "ozon" : "both";
+        const details = [
+          candidate.model,
+          candidate.packaging,
+          candidate.marking ? "Честный ЗНАК" : "",
+          candidate.storageDays ? `хранение ${candidate.storageDays} дн.` : "",
+          candidate.pickup ? "забор груза" : ""
+        ].filter(Boolean).join(", ");
+        setForm((current) => ({
+          ...current,
+          volume: current.volume.trim() ? current.volume : `${candidate.units.toLocaleString("ru-RU")} шт.; ${details}`,
+          marketplace: market
+        }));
       }
     }
     const verificationResult = params.get("telegramVerification");
@@ -128,6 +174,7 @@ export function ContactsPage() {
           const parsed = JSON.parse(saved) as SavedForm;
           if (parsed.form && typeof parsed.form === "object") setForm({ ...initialForm, ...parsed.form });
           if (typeof parsed.consent === "boolean") setConsent(parsed.consent);
+          if (isCalculatorContext(parsed.calculator)) setCalculatorContext(parsed.calculator);
         }
       } catch {
         // Keep the form usable even when session storage is unavailable or malformed.
@@ -210,6 +257,7 @@ export function ContactsPage() {
 
   const update = (field: keyof FormState, value: string) => {
     setForm((current) => ({ ...current, [field]: value }));
+    if (field === "volume" || field === "marketplace") setCalculatorContext(null);
     if (status === "error" || status === "success") setStatus("idle");
     setErrorCode(null);
 
@@ -235,7 +283,7 @@ export function ContactsPage() {
     }
 
     try {
-      sessionStorage.setItem(FORM_STORAGE_KEY, JSON.stringify({ form, consent } satisfies SavedForm));
+      sessionStorage.setItem(FORM_STORAGE_KEY, JSON.stringify({ form, consent, calculator: calculatorContext } satisfies SavedForm));
     } catch {
       setTelegramVerification("error");
       return;
@@ -271,7 +319,7 @@ export function ContactsPage() {
       const response = await fetch("/api/lead", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(form),
+        body: JSON.stringify({ ...form, calculator: calculatorContext }),
         signal: AbortSignal.timeout(12_000)
       });
       const result = await response.json().catch(() => ({})) as LeadApiResult;
@@ -291,6 +339,7 @@ export function ContactsPage() {
       setShowSuccessModal(true);
       setForm(initialForm);
       setConsent(false);
+      setCalculatorContext(null);
       setVerifiedUsername("");
       setTelegramVerification("idle");
       try {
