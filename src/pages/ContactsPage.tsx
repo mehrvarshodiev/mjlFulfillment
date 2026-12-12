@@ -42,6 +42,7 @@ type QuoteSummary = {
   packaging: "standard" | "protective" | "custom";
   marking: boolean;
   storageDays: number;
+  pickup?: boolean;
   estimate: number;
 };
 
@@ -163,6 +164,11 @@ export function ContactsPage() {
       );
     } else {
       const source = params.get("source");
+      if (source === "lead-magnet") {
+        const contact = (params.get("contact") ?? "").trim();
+        if (contact.startsWith("@")) setForm((current) => ({ ...current, telegram: contact.slice(1) }));
+        else if (contact) setForm((current) => ({ ...current, phone: contact }));
+      }
       if (source === "calculator") {
         const units = Number(params.get("units"));
         const storageDays = Number(params.get("storageDays"));
@@ -171,12 +177,15 @@ export function ContactsPage() {
         const packaging = params.get("packaging");
         const markingValue = params.get("marking");
         const marking = markingValue === "1";
-        const valid = Number.isInteger(units) && units >= 10 && units <= 5000
+        const pickupValue = params.get("pickup") ?? "0";
+        const pickup = pickupValue === "1";
+        const valid = Number.isInteger(units) && units >= 50 && units <= 10000
           && Number.isInteger(storageDays) && storageDays >= 0 && storageDays <= 60
           && (model === "FBO" || model === "FBS")
           && (marketplace === "both" || marketplace === "wildberries" || marketplace === "ozon")
           && (packaging === "standard" || packaging === "protective" || packaging === "custom")
-          && (markingValue === "0" || markingValue === "1");
+          && (markingValue === "0" || markingValue === "1")
+          && (pickupValue === "0" || pickupValue === "1");
 
         if (valid) {
           const quoteModel = model as QuoteSummary["model"];
@@ -189,12 +198,14 @@ export function ContactsPage() {
             packaging: quotePackaging,
             marking,
             storageDays,
+            pickup,
             estimate: calculateEstimate({
               units,
               model: quoteModel,
               packaging: quotePackaging,
               marking,
-              storageDays
+              storageDays,
+              pickup
             }).total
           };
           const locale = i18n.resolvedLanguage === "zh" ? "zh-CN"
