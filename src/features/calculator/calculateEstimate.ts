@@ -6,6 +6,7 @@ export type CalculatorOptions = {
   marking: boolean;
   storageDays: number;
   model: FulfillmentModel;
+  pickup?: boolean;
 };
 
 export type EstimateLineKey =
