@@ -14,7 +14,7 @@ export type EstimateLineKey =
   | "services.calculator.packaging"
   | "services.calculator.marking"
   | "services.calculator.storage"
-  | "services.calculator.dispatch";
+  | "services.calculator.dispatch"\n  | "services.calculator.pickup";
 
 export type EstimateLine = {
   key: EstimateLineKey;
