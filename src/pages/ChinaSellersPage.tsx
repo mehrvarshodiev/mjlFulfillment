@@ -1,6 +1,7 @@
 import { ArrowRight, ArrowUpRight, Boxes, CheckCircle2, ClipboardCheck, Globe2, Languages, PackageCheck, ShieldCheck, Truck, Warehouse } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import { Link } from "react-router-dom";
+import { ChinaCrossBorderDetails } from "../components/marketing/CommercialSections";
 
 const steps = [
   { icon: Boxes, number: "01", key: "consolidation" },
@@ -55,6 +56,8 @@ export function ChinaSellersPage() {
           </div>
         </div>
       </section>
+
+      <ChinaCrossBorderDetails />
 
       <section className="china-marketplaces section-wrap">
         <div className="marketplace-copy"><span className="section-kicker">{t("china.marketplaceEyebrow")}</span><h2>{t("china.marketplaceTitle")}</h2><p>{t("china.marketplaceDescription")}</p><Link className="text-link" to="/services">{t("common.learnMore")}<ArrowUpRight size={16}/></Link></div>

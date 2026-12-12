@@ -1,6 +1,7 @@
 import { ArrowDown, ArrowUpRight, Boxes, Calculator, Check, ClipboardCheck, ClipboardList, FileText, PackageCheck, ScanLine, Truck, Warehouse } from "lucide-react";
 import { Link } from "react-router-dom";
 import { useTranslation } from "react-i18next";
+import { WarehouseProof, LeadMagnet, SellerFaq } from "../components/marketing/CommercialSections";
 
 export function HomePage() {
   const { t } = useTranslation();
@@ -28,7 +29,7 @@ export function HomePage() {
         <div className="eyebrow hero-reveal hero-reveal-1"><span className="status-dot"/>{t("home.eyebrow")}</div>
         <h1 className="hero-reveal hero-reveal-2">{t("home.title")}<span className="hero-period">.</span></h1>
         <p className="hero-description hero-reveal hero-reveal-3">{t("home.description")}</p>
-        <div className="hero-actions hero-reveal hero-reveal-4"><Link to="/services" className="button-primary">{t("home.primaryCta")}<ArrowUpRight size={17}/></Link><Link to="/contacts" className="button-secondary">{t("home.secondaryCta")}</Link></div>
+        <div className="hero-actions hero-reveal hero-reveal-4"><Link to="/services#calculator" className="button-primary">{t("home.primaryCta")}<ArrowUpRight size={17}/></Link><a href={(import.meta.env.VITE_TELEGRAM_URL as string | undefined) || "/contacts?source=home"} target={(import.meta.env.VITE_TELEGRAM_URL as string | undefined) ? "_blank" : undefined} rel="noopener noreferrer" className="button-secondary">{t("common.telegram")}</a></div>
         <div className="hero-note"><ArrowDown size={15}/><span>{t("home.visual.processLabel")}</span></div>
       </div>
       <div className="hero-visual hero-visual-reveal">
@@ -44,12 +45,7 @@ export function HomePage() {
       <div className="hero-index">01 <span>—</span> 04</div>
     </section>
 
-    <section className="metrics-strip" aria-label={t("home.proof.ariaLabel")}><div className="section-wrap metrics-grid">
-      <div><strong>{t("home.proof.operationsValue")}</strong><small>{t("home.proof.operationsLabel")}</small></div>
-      <div><strong>{t("home.proof.modelsValue")}</strong><small>{t("home.proof.modelsLabel")}</small></div>
-      <div><strong>{t("home.proof.channelsValue")}</strong><small>{t("home.proof.channelsLabel")}</small></div>
-      <div><strong>{t("home.proof.planValue")}</strong><small>{t("home.proof.planLabel")}</small></div>
-    </div></section>
+    <WarehouseProof />
 
     <section className="seller-value-section section-wrap" aria-labelledby="seller-value-title">
       <div className="seller-value-heading">
@@ -69,6 +65,7 @@ export function HomePage() {
       <Link to="/services" className="text-link seller-value-link">{t("home.sellerValue.cta")}<ArrowUpRight size={16}/></Link>
     </section>
 
+    <LeadMagnet />
     <section className="services-preview section-wrap">
       <div className="section-heading"><div><span className="section-kicker">{t("home.sectionLabels.services")}</span><h2>{t("services.title")}</h2></div><Link to="/services" className="text-link">{t("common.learnMore")}<ArrowUpRight size={16}/></Link></div>
       <div className="service-grid">{services.map(({icon:Icon,title,detail},index)=><article className="service-tile service-tile-reveal" key={detail} style={{ animationDelay: `${index * 70}ms` }}><div className="tile-top"><Icon size={21}/><span>{detail}</span></div><h3>{title}</h3><span className="tile-arrow"><ArrowUpRight size={17}/></span></article>)}</div>
@@ -91,6 +88,7 @@ export function HomePage() {
     </section>
 
     <section className="china-banner"><div className="section-wrap china-banner-inner"><div><span className="section-kicker">{t("home.sectionLabels.china")}</span><h2>{t("china.title")}</h2><p>{t("china.description")}</p></div><Link to="/china" className="button-light">{t("china.cta")}<ArrowUpRight size={17}/></Link></div></section>
+    <SellerFaq />
     <section className="closing-cta section-wrap"><div><span className="section-kicker">{t("home.sectionLabels.contact")}</span><h2>{t("contacts.title")}</h2><p>{t("contacts.description")}</p></div><Link to="/contacts" className="button-primary">{t("common.contact")}<ArrowUpRight size={17}/></Link></section>
   </main>;
 }
