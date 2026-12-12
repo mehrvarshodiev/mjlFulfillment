@@ -1,4 +1,5 @@
 import { normalizeTelegramUsername, verifyTelegramProof } from "./telegram-auth.js";
+import { pricing, type FulfillmentModel, type PackagingType } from "../src/data/pricing.js";
 import {
   type ApiRequest,
   type ApiResponse,
@@ -22,8 +23,74 @@ type LeadPayload = {
   volume?: unknown;
   marketplace?: unknown;
   telegram?: unknown;
+  calculator?: unknown;
   website?: unknown;
 };
+
+type CalculatorPayload = {
+  marketplace: "wb" | "ozon" | "both";
+  model: FulfillmentModel;
+  units: number;
+  packaging: PackagingType;
+  marking: boolean;
+  storageDays: number;
+  pickup: boolean;
+};
+
+function parseCalculatorPayload(value: unknown): CalculatorPayload | null {
+  if (!value || typeof value !== "object" || Array.isArray(value)) return null;
+  const candidate = value as Record<string, unknown>;
+  if (
+    !["wb", "ozon", "both"].includes(String(candidate.marketplace)) ||
+    !["FBO", "FBS"].includes(String(candidate.model)) ||
+    !["standard", "protective", "custom"].includes(String(candidate.packaging)) ||
+    typeof candidate.units !== "number" || !Number.isInteger(candidate.units) ||
+    candidate.units < 10 || candidate.units > 5000 || candidate.units % 10 !== 0 ||
+    typeof candidate.storageDays !== "number" || !Number.isInteger(candidate.storageDays) ||
+    candidate.storageDays < 0 || candidate.storageDays > 60 ||
+    typeof candidate.marking !== "boolean" ||
+    typeof candidate.pickup !== "boolean"
+  ) return null;
+
+  return {
+    marketplace: candidate.marketplace as CalculatorPayload["marketplace"],
+    model: candidate.model as FulfillmentModel,
+    units: candidate.units,
+    packaging: candidate.packaging as PackagingType,
+    marking: candidate.marking,
+    storageDays: candidate.storageDays,
+    pickup: candidate.pickup
+  };
+}
+
+function createCalculatorNote(quote: CalculatorPayload): string {
+  const marketplace = quote.marketplace === "wb"
+    ? "Wildberries"
+    : quote.marketplace === "ozon" ? "Ozon" : "Wildberries + Ozon";
+  const packaging = quote.packaging === "standard"
+    ? "стандартная"
+    : quote.packaging === "protective" ? "защитная" : "индивидуальная";
+  const total = quote.units * (
+    pricing.receivingPerUnit +
+    pricing.inspectionPerUnit +
+    pricing.packagingPerUnit[quote.packaging] +
+    (quote.marking ? pricing.markingPerUnit : 0) +
+    quote.storageDays * pricing.storagePerUnitPerDay +
+    pricing.dispatchPerUnit[quote.model]
+  ) + (quote.pickup ? pricing.pickupFee : 0);
+
+  return [
+    "Предварительный расчёт с сайта (демонстрационные тарифы, не оферта)",
+    `Модель: ${quote.model}`,
+    `Маркетплейс: ${marketplace}`,
+    `Количество: ${quote.units.toLocaleString("ru-RU")} ед.`,
+    `Упаковка: ${packaging}`,
+    `Маркировка: ${quote.marking ? "да" : "нет"}`,
+    `Хранение: ${quote.storageDays} дн.`,
+    `Забор груза: ${quote.pickup ? "да" : "нет"}`,
+    `Ориентировочная сумма: ${Math.round(total).toLocaleString("ru-RU")} ₽`
+  ].join("; ");
+}
 
 const recentRequests = new Map<string, number[]>();
 const WINDOW_MS = 10 * 60 * 1000;
@@ -90,6 +157,13 @@ export default async function handler(req: ApiRequest, res: ApiResponse) {
     return res.status(200).json({ ok: true });
   }
 
+  const calculator = payload.calculator === undefined || payload.calculator === null
+    ? null
+    : parseCalculatorPayload(payload.calculator);
+  if (payload.calculator !== undefined && payload.calculator !== null && !calculator) {
+    return res.status(400).json({ ok: false, code: "invalid_calculator_context" });
+  }
+
   const lead = {
     name: clean(payload.name, 100),
     phone: clean(payload.phone, 40),
@@ -98,7 +172,8 @@ export default async function handler(req: ApiRequest, res: ApiResponse) {
     productType: clean(payload.productType, 120),
     volume: clean(payload.volume, 80),
     marketplace: clean(payload.marketplace, 80),
-    telegram: clean(payload.telegram, 80)
+    telegram: clean(payload.telegram, 80),
+    notes: calculator ? createCalculatorNote(calculator) : ""
   };
 
   if (
@@ -152,6 +227,7 @@ export default async function handler(req: ApiRequest, res: ApiResponse) {
       `<b>Объём:</b> ${escapeHtml(lead.volume)}`,
       `<b>Маркетплейс:</b> ${escapeHtml(lead.marketplace || "Не указан")}`,
       `<b>Telegram:</b> ${escapeHtml(lead.telegram || "Не указан")}`,
+      ...(lead.notes ? ["", "<b>Параметры расчёта:</b>", escapeHtml(lead.notes)] : []),
       "",
       "<i>Заявка сохранена в CRM.</i>"
     ];
