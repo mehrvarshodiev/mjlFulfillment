@@ -14,7 +14,8 @@ export type EstimateLineKey =
   | "services.calculator.packaging"
   | "services.calculator.marking"
   | "services.calculator.storage"
-  | "services.calculator.dispatch"\n  | "services.calculator.pickup";
+  | "services.calculator.dispatch"
+  | "services.calculator.pickup";
 
 export type EstimateLine = {
   key: EstimateLineKey;
@@ -44,6 +45,10 @@ export function calculateEstimate(options: CalculatorOptions): Estimate {
       key: "services.calculator.storage",
       amount: units * options.storageDays * pricing.storagePerUnitPerDay,
     });
+  }
+
+  if (options.pickup) {
+    lines.push({ key: "services.calculator.pickup", amount: pricing.pickupFee });
   }
 
   lines.push({
