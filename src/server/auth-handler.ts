@@ -5,6 +5,25 @@ import { auth } from "./auth.js";
 const handleAuth = toNodeHandler(auth.handler);
 
 export async function authHandler(req: IncomingMessage, res: ServerResponse) {
+  const requestUrl = new URL(req.url || "/", "http://vercel.local");
+  const rewrittenAuthPath = requestUrl.searchParams.get("__auth_path");
+
+  if (rewrittenAuthPath !== null) {
+    const segments = rewrittenAuthPath.split("/");
+    if (
+      !rewrittenAuthPath ||
+      rewrittenAuthPath.startsWith("/") ||
+      segments.some((segment) => !segment || segment === "." || segment === "..")
+    ) {
+      res.statusCode = 400;
+      res.end("Invalid authentication route");
+      return;
+    }
+
+    requestUrl.searchParams.delete("__auth_path");
+    req.url = `/api/auth/${rewrittenAuthPath}${requestUrl.search}`;
+  }
+
   const path = (req.url || "").split("?")[0] || "/";
   const startedAt = Date.now();
 
