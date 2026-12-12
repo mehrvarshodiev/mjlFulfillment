@@ -225,6 +225,7 @@ export function ContactsPage() {
             "packaging=" + quotePackaging,
             "marking=" + marking,
             "storage_days=" + storageDays,
+            "pickup=" + pickup,
             "indicative_demo_estimate_rub=" + quote.estimate,
             "pricing_status=demonstration_rates_not_public_offer"
           ].join("; "));
