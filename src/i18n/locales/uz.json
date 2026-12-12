@@ -150,7 +150,9 @@
       "items": "Mahsulotlar soni",
       "standard": "Standart qadoqlash",
       "protective": "Himoyalovchi qadoqlash",
-      "custom": "Maxsus qadoqlash"
+      "custom": "Maxsus qadoqlash",
+      "pickup": "Yukni olib ketish",
+      "pickupHint": "Kelishilgan joydan yukni olib ketish uchun bir martalik to‘lov"
     },
     "eyebrow": "TO‘LIQ OPERATSION XIZMATLAR / 01",
     "heroNote": "Bitta hamkor — qabul qilishdan marketpleys omboriga jo‘natishgacha",
