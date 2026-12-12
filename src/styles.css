@@ -2134,3 +2134,5 @@ textarea:focus-visible {
 :root[data-theme="light"] .commercial-lead-form input{border-color:#d5dfec;background:#fff;color:#172033}
 @media(max-width:900px){.commercial-proof-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.commercial-lead{grid-template-columns:1fr}.header-quick-contacts{display:none}}
 @media(max-width:620px){.commercial-proof-heading{display:block}.commercial-proof-heading p{margin-top:10px}.commercial-proof-grid,.commercial-tariff-grid,.china-crossborder-grid{grid-template-columns:1fr}.commercial-proof-card{min-height:0}.commercial-lead{margin-block:20px 52px;padding:23px}.commercial-tariffs,.commercial-faq,.china-crossborder{padding-block:52px}.commercial-faq-item summary{font-size:12px}}
+
+.result-unit-rate{margin:5px 0 0;color:#83b5ff;font-size:12px;font-weight:750;font-variant-numeric:tabular-nums}:root[data-theme="light"] .result-unit-rate{color:#2563eb}
