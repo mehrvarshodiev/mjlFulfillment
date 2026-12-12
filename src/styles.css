@@ -1941,3 +1941,65 @@ textarea:focus-visible {
 :root[data-theme="light"] .seller-value-card h3,:root[data-theme="light"] .pricing-factor-card h3{color:#172033}
 :root[data-theme="light"] .seller-value-card p,:root[data-theme="light"] .pricing-factor-card p,:root[data-theme="light"] .seller-value .section-heading>p,:root[data-theme="light"] .pricing-factors .section-heading>p,:root[data-theme="light"] .warehouse-gallery .section-heading>p{color:#64748b}
 :root[data-theme="light"] .warehouse-gallery-pending{background:#f7faff;color:#52647d;border-color:#b8cce5}
+
+/* Commercial conversion blocks */
+.commercial-proof{padding-block:58px 76px}
+.commercial-proof-heading{display:flex;align-items:end;justify-content:space-between;gap:24px;margin-bottom:22px}
+.commercial-proof-heading h2{margin:10px 0 0;font-size:clamp(23px,3vw,34px);letter-spacing:-.045em}
+.commercial-proof-heading p{max-width:330px;margin:0;color:#91a2ba;font-size:12px;line-height:1.7}
+.commercial-proof-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+.commercial-proof-card{min-height:190px;padding:21px;border:1px solid rgb(148 163 184 / 14%);border-radius:16px;background:linear-gradient(145deg,rgb(20 35 56 / 82%),rgb(11 19 32 / 92%))}
+.commercial-proof-icon{display:grid;width:38px;height:38px;place-items:center;border:1px solid rgb(96 165 250 / 22%);border-radius:11px;background:rgb(37 99 235 / 10%);color:#75adff}
+.commercial-proof-card>span{display:block;margin-top:17px;color:#75adff;font-size:9px;font-weight:800;letter-spacing:.13em;text-transform:uppercase}
+.commercial-proof-card h3{margin:7px 0;color:#edf4ff;font-size:15px}
+.commercial-proof-card p{margin:0;color:#91a2ba;font-size:11px;line-height:1.7}
+.commercial-lead{display:grid;grid-template-columns:1.2fr .8fr;gap:34px;align-items:center;margin-block:30px 72px;padding:clamp(25px,4vw,42px);border:1px solid rgb(96 165 250 / 27%);border-radius:22px;background:radial-gradient(ellipse at 0 0,rgb(37 99 235 / 20%),transparent 55%),linear-gradient(130deg,#142944,#0d192b)}
+.commercial-lead h2{max-width:600px;margin:12px 0;font-size:clamp(25px,3.4vw,38px);letter-spacing:-.045em}
+.commercial-lead-copy p{max-width:590px;margin:0;color:#a6b8cf;font-size:13px;line-height:1.8}
+.commercial-lead-form{display:grid;gap:10px}
+.commercial-lead-form label{color:#dce7f6;font-size:11px;font-weight:700}
+.commercial-lead-form input{width:100%;min-height:48px;padding:0 14px;border:1px solid rgb(148 163 184 / 25%);border-radius:11px;background:#0a1728;color:#eef5ff;font:inherit}
+.commercial-lead-form small{color:#8ea2bc;font-size:9px;line-height:1.6}
+.commercial-tariffs{padding-block:72px}
+.commercial-tariff-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin-top:26px}
+.commercial-tariff-card{padding:25px;border:1px solid rgb(148 163 184 / 16%);border-radius:18px;background:linear-gradient(145deg,rgb(20 35 56 / 82%),rgb(11 19 32 / 92%))}
+.commercial-tariff-card.is-featured{border-color:rgb(96 165 250 / 48%);box-shadow:0 15px 40px rgb(37 99 235 / 10%)}
+.commercial-tariff-range{color:#83b5ff;font-size:10px;font-weight:800;letter-spacing:.08em;text-transform:uppercase}
+.commercial-tariff-card h3{margin:14px 0 7px;font-size:23px}
+.commercial-tariff-card>strong{font-size:15px;color:#9fc4ff}
+.commercial-tariff-card>p{min-height:42px;color:#91a2ba;font-size:11px;line-height:1.7}
+.commercial-tariff-card ul{display:grid;gap:10px;margin:18px 0 24px;padding:0;list-style:none}
+.commercial-tariff-card li{display:flex;gap:8px;align-items:center;color:#c0cde0;font-size:11px}
+.commercial-tariff-card li svg{flex:none;color:#7eb7ff}
+.commercial-disclaimer{margin:16px 0 0;color:#8295ae;font-size:10px;line-height:1.7}
+.commercial-faq{padding-block:70px}
+.commercial-faq-list{max-width:900px;margin-top:24px;border-top:1px solid rgb(148 163 184 / 17%)}
+.commercial-faq-item{border-bottom:1px solid rgb(148 163 184 / 17%)}
+.commercial-faq-item summary{display:flex;align-items:center;justify-content:space-between;gap:18px;padding:20px 2px;color:#e8f0fb;font-size:14px;font-weight:700;cursor:pointer;list-style:none}
+.commercial-faq-item summary::-webkit-details-marker{display:none}
+.commercial-faq-item summary>span:first-child{display:flex;align-items:center;gap:16px}
+.commercial-faq-item summary small{color:#78adf7;font-size:10px;letter-spacing:.1em}
+.commercial-faq-item .faq-plus{color:#78adf7;font-size:22px;transition:transform .2s}
+.commercial-faq-item[open] .faq-plus{transform:rotate(45deg)}
+.commercial-faq-item>p{max-width:760px;margin:0 30px 20px;color:#9aabc1;font-size:12px;line-height:1.8}
+.china-crossborder{padding-block:70px}
+.china-crossborder-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:13px;margin-top:25px}
+.china-crossborder-grid article{padding:23px;border:1px solid rgb(148 163 184 / 15%);border-radius:16px;background:linear-gradient(145deg,rgb(20 35 56 / 78%),rgb(11 19 32 / 90%))}
+.china-crossborder-grid article>svg{color:#79b2ff}
+.china-crossborder-grid h3{margin:17px 0 8px;color:#edf4ff;font-size:15px}
+.china-crossborder-grid p{margin:0;color:#91a2ba;font-size:11px;line-height:1.8}
+.header-quick-contacts{display:flex;align-items:center;gap:12px;margin-left:auto}
+.header-quick-contacts a{display:inline-flex;align-items:center;gap:6px;color:var(--text-secondary,#9aa9bd);font-size:10px;font-weight:700;text-decoration:none;white-space:nowrap}
+.header-quick-contacts a:hover{color:#79b2ff}
+:root[data-theme="light"] .commercial-proof-card,:root[data-theme="light"] .commercial-tariff-card,:root[data-theme="light"] .china-crossborder-grid article{border-color:#dbe4f0;background:linear-gradient(145deg,#fff,#f3f7fc)}
+:root[data-theme="light"] .commercial-proof-card h3,:root[data-theme="light"] .commercial-tariff-card h3,:root[data-theme="light"] .china-crossborder-grid h3{color:#172033}
+:root[data-theme="light"] .commercial-proof-card p,:root[data-theme="light"] .commercial-tariff-card>p,:root[data-theme="light"] .commercial-tariff-card li,:root[data-theme="light"] .china-crossborder-grid p{color:#64748b}
+:root[data-theme="light"] .commercial-faq-item summary{color:#172033}
+:root[data-theme="light"] .commercial-faq-item>p{color:#64748b}
+:root[data-theme="light"] .commercial-lead{border-color:#c8dcf8;background:radial-gradient(ellipse at 0 0,#e1efff,transparent 58%),linear-gradient(130deg,#f6faff,#eaf2fc)}
+:root[data-theme="light"] .commercial-lead h2{color:#172033}
+:root[data-theme="light"] .commercial-lead-copy p,:root[data-theme="light"] .commercial-lead-form small{color:#52647d}
+:root[data-theme="light"] .commercial-lead-form label{color:#26364b}
+:root[data-theme="light"] .commercial-lead-form input{border-color:#d5dfec;background:#fff;color:#172033}
+@media(max-width:900px){.commercial-proof-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.commercial-lead{grid-template-columns:1fr}.header-quick-contacts{display:none}}
+@media(max-width:620px){.commercial-proof-heading{display:block}.commercial-proof-heading p{margin-top:10px}.commercial-proof-grid,.commercial-tariff-grid,.china-crossborder-grid{grid-template-columns:1fr}.commercial-proof-card{min-height:0}.commercial-lead{margin-block:20px 52px;padding:23px}.commercial-tariffs,.commercial-faq,.china-crossborder{padding-block:52px}.commercial-faq-item summary{font-size:12px}}
