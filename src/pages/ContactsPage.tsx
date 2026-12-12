@@ -81,7 +81,8 @@ function getLeadErrorKey(code: string | null): string {
     case "telegram_not_configured": return "contacts.errorNotConfigured";
     case "database_unavailable": return "contacts.errorDatabase";
     case "rate_limited": return "contacts.errorRateLimited";
-    case "invalid_fields": return "contacts.errorInvalid";
+    case "invalid_fields":
+    case "invalid_calculator_context": return "contacts.errorInvalid";
     case "invalid_telegram_username": return "contacts.telegramInvalid";
     case "telegram_not_verified": return "contacts.telegramNotVerified";
     case "timeout":
@@ -148,6 +149,7 @@ export function ContactsPage() {
       if (
         ["0", "1"].includes(params.get("marking") ?? "") &&
         ["0", "1"].includes(params.get("pickup") ?? "") &&
+        params.get("storageDays") !== null &&
         isCalculatorContext(candidate)
       ) {
         setCalculatorContext(candidate);
