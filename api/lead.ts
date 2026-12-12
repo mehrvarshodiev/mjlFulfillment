@@ -1,5 +1,6 @@
 import { normalizeTelegramUsername, verifyTelegramProof } from "./telegram-auth.js";
-import { pricing, type FulfillmentModel, type PackagingType } from "../src/data/pricing.js";
+import { calculateEstimate } from "../src/features/calculator/calculateEstimate.js";
+import { parseCalculatorQuoteContext, type CalculatorQuoteContext } from "../src/features/calculator/quoteContext.js";
 import {
   type ApiRequest,
   type ApiResponse,
@@ -27,40 +28,10 @@ type LeadPayload = {
   website?: unknown;
 };
 
-type CalculatorPayload = {
-  marketplace: "wb" | "ozon" | "both";
-  model: FulfillmentModel;
-  units: number;
-  packaging: PackagingType;
-  marking: boolean;
-  storageDays: number;
-  pickup: boolean;
-};
+type CalculatorPayload = CalculatorQuoteContext;
 
 function parseCalculatorPayload(value: unknown): CalculatorPayload | null {
-  if (!value || typeof value !== "object" || Array.isArray(value)) return null;
-  const candidate = value as Record<string, unknown>;
-  if (
-    !["wb", "ozon", "both"].includes(String(candidate.marketplace)) ||
-    !["FBO", "FBS"].includes(String(candidate.model)) ||
-    !["standard", "protective", "custom"].includes(String(candidate.packaging)) ||
-    typeof candidate.units !== "number" || !Number.isInteger(candidate.units) ||
-    candidate.units < 10 || candidate.units > 5000 || candidate.units % 10 !== 0 ||
-    typeof candidate.storageDays !== "number" || !Number.isInteger(candidate.storageDays) ||
-    candidate.storageDays < 0 || candidate.storageDays > 60 ||
-    typeof candidate.marking !== "boolean" ||
-    typeof candidate.pickup !== "boolean"
-  ) return null;
-
-  return {
-    marketplace: candidate.marketplace as CalculatorPayload["marketplace"],
-    model: candidate.model as FulfillmentModel,
-    units: candidate.units,
-    packaging: candidate.packaging as PackagingType,
-    marking: candidate.marking,
-    storageDays: candidate.storageDays,
-    pickup: candidate.pickup
-  };
+  return parseCalculatorQuoteContext(value);
 }
 
 function createCalculatorNote(quote: CalculatorPayload): string {
@@ -70,14 +41,14 @@ function createCalculatorNote(quote: CalculatorPayload): string {
   const packaging = quote.packaging === "standard"
     ? "стандартная"
     : quote.packaging === "protective" ? "защитная" : "индивидуальная";
-  const total = quote.units * (
-    pricing.receivingPerUnit +
-    pricing.inspectionPerUnit +
-    pricing.packagingPerUnit[quote.packaging] +
-    (quote.marking ? pricing.markingPerUnit : 0) +
-    quote.storageDays * pricing.storagePerUnitPerDay +
-    pricing.dispatchPerUnit[quote.model]
-  ) + (quote.pickup ? pricing.pickupFee : 0);
+  const total = calculateEstimate({
+    units: quote.units,
+    model: quote.model,
+    packaging: quote.packaging,
+    marking: quote.marking,
+    storageDays: quote.storageDays,
+    pickup: quote.pickup
+  }).total;
 
   return [
     "Предварительный расчёт с сайта (демонстрационные тарифы, не оферта)",
