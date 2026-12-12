@@ -402,7 +402,7 @@ export function SiteLayout() {
             ))}
           </nav>
 
-          <div className="header-quick-contacts">{telegramContact && <a href={telegramContact} target="_blank" rel="noopener noreferrer" aria-label="Telegram"><Send size={16}/><span>Ответим за 5 минут</span></a>}{whatsappContact && <a href={whatsappContact} target="_blank" rel="noopener noreferrer" aria-label="WhatsApp"><span>WhatsApp</span></a>}{publicPhone && <a href={`tel:${publicPhone.replace(/[^+\\d]/g, "")}`}><Phone size={15}/><span>{publicPhone}</span></a>}</div>
+          <div className="header-quick-contacts">{telegramContact && <a href={telegramContact} target="_blank" rel="noopener noreferrer" aria-label="Telegram"><Send size={16}/><span>Ответим за 5 минут</span></a>}{whatsappContact && <a href={whatsappContact} target="_blank" rel="noopener noreferrer" aria-label="WhatsApp"><span>WhatsApp</span></a>}{publicPhone && <a href={`tel:${publicPhone.replace(/[^+\d]/g, "")}`}><Phone size={15}/><span>{publicPhone}</span></a>}</div>
           <div className="header-actions">
             <LanguageSwitcher />
             <ThemeSwitcher theme={theme} onToggle={toggleTheme} />
