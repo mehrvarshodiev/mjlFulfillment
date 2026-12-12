@@ -90,7 +90,9 @@ export function ServicesPage() {
         <div className="section-heading"><div><span className="section-kicker">{t("services.pricingEyebrow")}</span><h2>{t("services.pricingTitle")}</h2></div><p>{t("services.pricingDescription")}</p></div>
         <div className="pricing-factor-grid">{(t("services.pricingFactors", { returnObjects: true }) as { title: string; description: string }[]).map((factor, index) => <article className="pricing-factor-card" key={factor.title}><span>0{index + 1}</span><h3>{factor.title}</h3><p>{factor.description}</p></article>)}</div>
       </section>
-      <TariffCards />\n\n      <section className="fulfillment-models">
+      <TariffCards />
+
+      <section className="fulfillment-models">
         <div className="section-wrap">
           <div className="section-heading">
             <div><span className="section-kicker">{t("services.modelsEyebrow")}</span><h2>{t("services.modelsTitle")}</h2></div>
@@ -115,7 +117,9 @@ export function ServicesPage() {
             <div className="calculator-field"><div className="field-label-row"><label htmlFor="units">{t("services.calculator.items")}</label><output>{formatCount(units)}</output></div><input id="units" className="calculator-range" type="range" min="50" max="10000" step="50" value={units} onChange={event => setUnits(Number(event.target.value))}/><div className="range-ends"><span>50</span><span>10 000</span></div></div>
             <div className="calculator-field"><label htmlFor="packaging">{t("services.calculator.packaging")}</label><select id="packaging" value={packaging} onChange={event => setPackaging(event.target.value as PackagingType)}><option value="standard">{t("services.calculator.standard")}</option><option value="protective">{t("services.calculator.protective")}</option><option value="custom">{t("services.calculator.custom")}</option></select></div>
             <div className="calculator-field"><div className="field-label-row"><label htmlFor="storage">{t("services.calculator.storageDays")}</label><output>{storageDays} {t("services.calculator.days")}</output></div><input id="storage" className="calculator-range" type="range" min="0" max="60" value={storageDays} onChange={event => setStorageDays(Number(event.target.value))}/><div className="range-ends"><span>0</span><span>60 {t("services.calculator.days")}</span></div></div>
-            <label className="marking-toggle"><input type="checkbox" checked={marking} onChange={event => setMarking(event.target.checked)}/><span className="custom-check"><Check size={13}/></span><span>{t("services.calculator.marking")}<small>{t("services.calculator.markingHint")}</small></span></label>\n            <label className="marking-toggle"><input type="checkbox" checked={pickup} onChange={event => setPickup(event.target.checked)}/><span className="custom-check"><Check size={13}/></span><span>Забор груза с рынка или карго<small>ТЯК «Москва», «Садовод», «Южные Ворота» — стоимость уточняется</small></span></label>
+            <label className="marking-toggle"><input type="checkbox" checked={marking} onChange={event => setMarking(event.target.checked)}/><span className="custom-check"><Check size={13}/></span><span>{t("services.calculator.marking")}<small>{t("services.calculator.markingHint")}</small></span></label>
+            <label className="marking-toggle"><input type="checkbox" checked={pickup} onChange={event => setPickup(event.target.checked)}/><span className="custom-check"><Check size={13}/></span><span>Забор груза с рынка или карго<small>ТЯК «Москва», «Садовод», «Южные Ворота» — стоимость уточняется</small></span></label>
+            <label className="marking-toggle"><input type="checkbox" checked={pickup} onChange={event => setPickup(event.target.checked)}/><span className="custom-check"><Check size={13}/></span><span>Забор груза с рынка или карго<small>ТЯК «Москва», «Садовод», «Южные Ворота» — стоимость уточняется</small></span></label>
           </div>
           <aside className="calculator-result">
             <div className="result-top"><span>{t("services.calculator.estimateLabel")}</span><span className="result-live"><i/> {t("services.calculator.live")}</span></div>
