@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import { createPortal } from "react-dom";
 import { useTranslation } from "react-i18next";
+import { parseCalculatorQuoteContext, type CalculatorQuoteContext } from "../features/calculator/quoteContext";
 import {
   BadgeCheck,
   CheckCircle2,
@@ -34,15 +35,7 @@ type FormState = {
   website: string;
 };
 
-type CalculatorContext = {
-  marketplace: "wb" | "ozon" | "both";
-  model: "FBO" | "FBS";
-  units: number;
-  packaging: "standard" | "protective" | "custom";
-  marking: boolean;
-  storageDays: number;
-  pickup: boolean;
-};
+type CalculatorContext = CalculatorQuoteContext;
 
 type SavedForm = {
   form: FormState;
@@ -51,19 +44,7 @@ type SavedForm = {
 };
 
 function isCalculatorContext(value: unknown): value is CalculatorContext {
-  if (!value || typeof value !== "object" || Array.isArray(value)) return false;
-  const candidate = value as Record<string, unknown>;
-  return (
-    ["wb", "ozon", "both"].includes(String(candidate.marketplace)) &&
-    ["FBO", "FBS"].includes(String(candidate.model)) &&
-    ["standard", "protective", "custom"].includes(String(candidate.packaging)) &&
-    typeof candidate.units === "number" && Number.isInteger(candidate.units) &&
-    candidate.units >= 10 && candidate.units <= 5000 && candidate.units % 10 === 0 &&
-    typeof candidate.storageDays === "number" && Number.isInteger(candidate.storageDays) &&
-    candidate.storageDays >= 0 && candidate.storageDays <= 60 &&
-    typeof candidate.marking === "boolean" &&
-    typeof candidate.pickup === "boolean"
-  );
+  return parseCalculatorQuoteContext(value) !== null;
 }
 
 type TelegramVerification = "idle" | "loading" | "verified" | "invalid" | "error" | "cancelled" | "mismatch";

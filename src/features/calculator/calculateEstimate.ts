@@ -1,4 +1,4 @@
-import { pricing, type FulfillmentModel, type PackagingType } from "../../data/pricing";
+import { pricing, type FulfillmentModel, type PackagingType } from "../../data/pricing.js";
 
 export type CalculatorOptions = {
   units: number;
