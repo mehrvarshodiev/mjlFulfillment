@@ -2,6 +2,7 @@ import { useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { ArrowDown, ArrowUpRight, Check, ClipboardCheck, Package, ScanSearch, ShieldCheck, Truck, Warehouse } from "lucide-react";
 import { Link } from "react-router-dom";
+import { TariffCards, SellerFaq } from "../components/marketing/CommercialSections";
 import type { FulfillmentModel, PackagingType } from "../data/pricing";
 import { calculateEstimate } from "../features/calculator/calculateEstimate";
 
@@ -23,6 +24,7 @@ export function ServicesPage() {
   const [packaging, setPackaging] = useState<PackagingType>("standard");
   const [marking, setMarking] = useState(false);
   const [storageDays, setStorageDays] = useState(7);
+  const [pickup, setPickup] = useState(false);
 
   const estimate = useMemo(
     () => calculateEstimate({ units, packaging, marking, storageDays, model }),
@@ -88,7 +90,7 @@ export function ServicesPage() {
         <div className="section-heading"><div><span className="section-kicker">{t("services.pricingEyebrow")}</span><h2>{t("services.pricingTitle")}</h2></div><p>{t("services.pricingDescription")}</p></div>
         <div className="pricing-factor-grid">{(t("services.pricingFactors", { returnObjects: true }) as { title: string; description: string }[]).map((factor, index) => <article className="pricing-factor-card" key={factor.title}><span>0{index + 1}</span><h3>{factor.title}</h3><p>{factor.description}</p></article>)}</div>
       </section>
-      <section className="fulfillment-models">
+      <TariffCards />\n\n      <section className="fulfillment-models">
         <div className="section-wrap">
           <div className="section-heading">
             <div><span className="section-kicker">{t("services.modelsEyebrow")}</span><h2>{t("services.modelsTitle")}</h2></div>
@@ -110,10 +112,10 @@ export function ServicesPage() {
             <div className="calculator-field"><label>{t("services.calculator.model")}</label><div className="choice-grid two" role="group" aria-label={t("services.calculator.model")}>
               {(["FBO", "FBS"] as const).map(value => <button type="button" key={value} className={model === value ? "choice-button selected" : "choice-button"} aria-pressed={model === value} onClick={() => setModel(value)}><strong>{value}</strong><small>{t(`services.calculator.models.${value.toLowerCase()}`)}</small></button>)}
             </div></div>
-            <div className="calculator-field"><div className="field-label-row"><label htmlFor="units">{t("services.calculator.items")}</label><output>{formatCount(units)}</output></div><input id="units" className="calculator-range" type="range" min="10" max="5000" step="10" value={units} onChange={event => setUnits(Number(event.target.value))}/><div className="range-ends"><span>10</span><span>5 000</span></div></div>
+            <div className="calculator-field"><div className="field-label-row"><label htmlFor="units">{t("services.calculator.items")}</label><output>{formatCount(units)}</output></div><input id="units" className="calculator-range" type="range" min="50" max="10000" step="50" value={units} onChange={event => setUnits(Number(event.target.value))}/><div className="range-ends"><span>50</span><span>10 000</span></div></div>
             <div className="calculator-field"><label htmlFor="packaging">{t("services.calculator.packaging")}</label><select id="packaging" value={packaging} onChange={event => setPackaging(event.target.value as PackagingType)}><option value="standard">{t("services.calculator.standard")}</option><option value="protective">{t("services.calculator.protective")}</option><option value="custom">{t("services.calculator.custom")}</option></select></div>
             <div className="calculator-field"><div className="field-label-row"><label htmlFor="storage">{t("services.calculator.storageDays")}</label><output>{storageDays} {t("services.calculator.days")}</output></div><input id="storage" className="calculator-range" type="range" min="0" max="60" value={storageDays} onChange={event => setStorageDays(Number(event.target.value))}/><div className="range-ends"><span>0</span><span>60 {t("services.calculator.days")}</span></div></div>
-            <label className="marking-toggle"><input type="checkbox" checked={marking} onChange={event => setMarking(event.target.checked)}/><span className="custom-check"><Check size={13}/></span><span>{t("services.calculator.marking")}<small>{t("services.calculator.markingHint")}</small></span></label>
+            <label className="marking-toggle"><input type="checkbox" checked={marking} onChange={event => setMarking(event.target.checked)}/><span className="custom-check"><Check size={13}/></span><span>{t("services.calculator.marking")}<small>{t("services.calculator.markingHint")}</small></span></label>\n            <label className="marking-toggle"><input type="checkbox" checked={pickup} onChange={event => setPickup(event.target.checked)}/><span className="custom-check"><Check size={13}/></span><span>Забор груза с рынка или карго<small>ТЯК «Москва», «Садовод», «Южные Ворота» — стоимость уточняется</small></span></label>
           </div>
           <aside className="calculator-result">
             <div className="result-top"><span>{t("services.calculator.estimateLabel")}</span><span className="result-live"><i/> {t("services.calculator.live")}</span></div>
@@ -129,21 +131,7 @@ export function ServicesPage() {
         </div>
       </section>
 
-      <section className="services-faq section-wrap" aria-labelledby="services-faq-title">
-        <div className="services-faq-heading">
-          <span className="section-kicker">{t("services.faq.eyebrow", { defaultValue: "FAQ / FULFILLMENT" })}</span>
-          <h2 id="services-faq-title">{t("services.faq.title")}</h2>
-          <p>{t("services.faq.intro")}</p>
-        </div>
-        <div className="services-faq-list">
-          {[1, 2, 3, 4].map((number) => (
-            <details className="services-faq-item" key={number}>
-              <summary>{t(`services.faq.items.${number}.question`)}<ArrowDown size={17}/></summary>
-              <p>{t(`services.faq.items.${number}.answer`)}</p>
-            </details>
-          ))}
-        </div>
-      </section>
+      <SellerFaq />
     </main>
   );
 }
