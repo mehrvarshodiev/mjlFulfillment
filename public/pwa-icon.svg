@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <rect width="512" height="512" rx="112" fill="#0b1220"/>
+  <rect x="34" y="34" width="444" height="444" rx="92" fill="#14233a" stroke="#334a68" stroke-width="8"/>
+  <path d="M256 84 390 162v154l-134 78-134-78V162z" fill="#123d79" stroke="#60a5fa" stroke-width="8"/>
+  <path d="m122 162 134 78 134-78M256 240v154" fill="none" stroke="#dbeafe" stroke-width="12" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="m344 104 48 28-48 28m42-28h-54" fill="none" stroke="#f59e0b" stroke-width="12" stroke-linecap="round" stroke-linejoin="round"/>
+  <text x="256" y="462" text-anchor="middle" fill="#f8fafc" font-family="Arial,sans-serif" font-size="46" font-weight="800" letter-spacing="8">MJL</text>
+</svg>
