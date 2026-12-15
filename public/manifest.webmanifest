@@ -1,0 +1,20 @@
+{
+  "id": "/",
+  "name": "MJL Fulfillment",
+  "short_name": "MJL",
+  "description": "MJL Fulfillment — marketplace logistics and customer account.",
+  "lang": "ru",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "display_override": ["standalone", "minimal-ui"],
+  "orientation": "portrait-primary",
+  "background_color": "#0b1220",
+  "theme_color": "#0b1220",
+  "categories": ["business", "productivity"],
+  "icons": [{ "src": "/pwa-icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any maskable" }],
+  "shortcuts": [
+    { "name": "Services and calculator", "short_name": "Calculator", "url": "/services#calculator" },
+    { "name": "Customer account", "short_name": "Account", "url": "/userprofile" }
+  ]
+}
