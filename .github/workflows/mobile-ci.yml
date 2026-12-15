@@ -1,0 +1,41 @@
+name: Mobile App CI
+
+on:
+  pull_request:
+    paths:
+      - "apps/mobile/**"
+      - "api/quote.ts"
+      - ".github/workflows/mobile-ci.yml"
+  push:
+    branches: [main]
+    paths:
+      - "apps/mobile/**"
+      - "api/quote.ts"
+      - ".github/workflows/mobile-ci.yml"
+
+jobs:
+  mobile:
+    name: Expo Android and iOS validation
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: apps/mobile
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22.13.x"
+          cache: npm
+          cache-dependency-path: apps/mobile/package.json
+      - name: Install dependencies
+        run: npm install --no-audit --no-fund
+      - name: Check Expo SDK compatibility
+        run: npx expo install --check
+      - name: Expo Doctor
+        run: npx expo-doctor
+      - name: TypeScript
+        run: npm run typecheck
+      - name: Export Android bundle
+        run: npm run export:android
+      - name: Export iOS bundle
+        run: npm run export:ios
