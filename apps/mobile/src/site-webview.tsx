@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { ActivityIndicator, Linking, StyleSheet, Text, View } from "react-native";
-import { WebView, WebViewNavigation } from "react-native-webview";
+import { WebView } from "react-native-webview";
+import type { WebViewNavigation } from "react-native-webview";
 import Constants from "expo-constants";
 import { colors } from "./theme";
 
