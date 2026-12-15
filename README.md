@@ -18,6 +18,14 @@ npm run build
 npm run lint
 ```
 
+## Installable mobile web app (PWA)
+
+The website can be installed from the browser on Android and iPhone:
+- Android: open the site in Chrome and choose **Install app** (or **Add to Home screen**).
+- iPhone/iPad: open the site in Safari → Share → **Add to Home Screen**.
+- The service worker caches the app shell and static assets for a better low-connectivity experience. Authentication, live profile data and lead submissions are never cached and still require an internet connection.
+- PWA installation does not require Google Play or the Apple App Store. A separate Expo/React Native binary release is a later native-app phase and requires signing credentials and store accounts.
+
 ## Localization
 Dictionaries: `src/i18n/locales`. Language preference persists as `mjl-language`; Russian is the fallback.
 
