@@ -7,10 +7,6 @@
     "orientation": "portrait",
     "userInterfaceStyle": "dark",
     "icon": "./assets/icon.png",
-    "splash": {
-      "backgroundColor": "#0B1220",
-      "resizeMode": "contain"
-    },
     "ios": {
       "bundleIdentifier": "com.mjl.fulfillment",
       "supportsTablet": true,
