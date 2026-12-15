@@ -6,27 +6,47 @@ type InstallPromptEvent = Event & {
   userChoice: Promise<{ outcome: "accepted" | "dismissed"; platform: string }>;
 };
 
+type InstallListener = (prompt: InstallPromptEvent | null, installed: boolean) => void;
+
+let deferredPrompt: InstallPromptEvent | null = null;
+let isInstalled = false;
+const installListeners = new Set<InstallListener>();
+
+function notifyInstallState() {
+  installListeners.forEach((listener) => listener(deferredPrompt, isInstalled));
+}
+
+// Register globally: the browser may dispatch beforeinstallprompt before the
+// visitor navigates to /app, so a page-local listener can miss the event.
+if (typeof window !== "undefined") {
+  window.addEventListener("beforeinstallprompt", (event) => {
+    event.preventDefault();
+    deferredPrompt = event as InstallPromptEvent;
+    notifyInstallState();
+  });
+  window.addEventListener("appinstalled", () => {
+    isInstalled = true;
+    deferredPrompt = null;
+    notifyInstallState();
+  });
+}
+
 type PWAInstallButtonProps = { installLabel: string; guideLabel: string; installedLabel: string };
 
 export function PWAInstallButton({ installLabel, guideLabel, installedLabel }: PWAInstallButtonProps) {
-  const [promptEvent, setPromptEvent] = useState<InstallPromptEvent | null>(null);
-  const [installed, setInstalled] = useState(false);
+  const [promptEvent, setPromptEvent] = useState<InstallPromptEvent | null>(deferredPrompt);
+  const [installed, setInstalled] = useState(isInstalled);
 
   useEffect(() => {
     const standalone = window.matchMedia("(display-mode: standalone)").matches
       || ("standalone" in navigator && Boolean((navigator as Navigator & { standalone?: boolean }).standalone));
-    setInstalled(standalone);
-    const handlePrompt = (event: Event) => {
-      event.preventDefault();
-      setPromptEvent(event as InstallPromptEvent);
+    if (standalone) setInstalled(true);
+    const listener: InstallListener = (prompt, alreadyInstalled) => {
+      setPromptEvent(prompt);
+      setInstalled(alreadyInstalled || standalone);
     };
-    const handleInstalled = () => { setInstalled(true); setPromptEvent(null); };
-    window.addEventListener("beforeinstallprompt", handlePrompt);
-    window.addEventListener("appinstalled", handleInstalled);
-    return () => {
-      window.removeEventListener("beforeinstallprompt", handlePrompt);
-      window.removeEventListener("appinstalled", handleInstalled);
-    };
+    installListeners.add(listener);
+    return () => { installListeners.delete(listener); };
   }, []);
 
   async function handleInstall() {
@@ -34,10 +54,16 @@ export function PWAInstallButton({ installLabel, guideLabel, installedLabel }: P
       document.getElementById("install-help")?.scrollIntoView({ behavior: "smooth", block: "start" });
       return;
     }
-    await promptEvent.prompt();
-    const choice = await promptEvent.userChoice;
-    if (choice.outcome === "accepted") setInstalled(true);
-    setPromptEvent(null);
+    try {
+      await promptEvent.prompt();
+      const choice = await promptEvent.userChoice;
+      if (choice.outcome === "accepted") setInstalled(true);
+    } catch {
+      document.getElementById("install-help")?.scrollIntoView({ behavior: "smooth", block: "start" });
+    } finally {
+      deferredPrompt = null;
+      setPromptEvent(null);
+    }
   }
 
   return <button className="button-primary app-install-button" type="button" onClick={() => void handleInstall()} disabled={installed}>
