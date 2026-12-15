@@ -15,7 +15,8 @@
     "services": "Xizmatlar va narxlar",
     "china": "Xitoylik sotuvchilar uchun",
     "about": "Kompaniya va ombor",
-    "contacts": "Aloqa"
+    "contacts": "Aloqa",
+    "app": "Mobil ilova"
   },
   "home": {
     "eyebrow": "Wildberries va Ozon uchun fulfilment",
@@ -407,5 +408,49 @@
   "footer": {
     "tagline": "Elektron tijorat uchun to‘liq fulfilment va logistika xizmatlari.",
     "rights": "Barcha huquqlar himoyalangan."
+  },
+  "appInstall": {
+    "eyebrow": "MJL TELEFONINGIZDA",
+    "title": "Fulfilment doimo qo‘lingizda",
+    "description": "MJL Fulfillment ilovasini telefon bosh ekraniga qo‘shing: xizmatlar, narx hisobi, so‘rovlar va mijoz kabinetiga tez kiring.",
+    "install": "Ilovani o‘rnatish",
+    "guide": "O‘rnatish yo‘riqnomasi",
+    "installed": "Ilova o‘rnatildi",
+    "pageCta": "MJL’ni o‘rnatish",
+    "featuresTitle": "Biznes vositalari doimo yoningizda",
+    "features": {
+      "account": {
+        "title": "Mijoz kabineti",
+        "text": "Kompaniya ma’lumotlari va mijoz profilingiz bir joyda."
+      },
+      "quote": {
+        "title": "Hisoblash va so‘rov",
+        "text": "Taxminiy narxni hisoblang va yuk ma’lumotlarini yuboring."
+      },
+      "support": {
+        "title": "MJL bilan aloqa",
+        "text": "Aloqa ma’lumotlari va yordam kanallarini tez oching."
+      }
+    },
+    "android": {
+      "title": "Android",
+      "intro": "Saytni Google Chrome’da oching. O‘rnatish taklif qilinsa, yuqoridagi tugmani bosing.",
+      "steps": {
+        "one": "Ushbu sahifadagi o‘rnatish tugmasini bosing yoki Chrome ⋮ menyusini oching.",
+        "two": "Ilovani o‘rnatish yoki Bosh ekranga qo‘shish bandini tanlang.",
+        "three": "Tasdiqlang va MJL belgisini ilovalar orasidan oching."
+      }
+    },
+    "ios": {
+      "title": "iPhone va iPad",
+      "intro": "mjlfulfillment.vercel.app saytini Safari’da oching. Ilova ichidagi brauzer o‘rnatishni qo‘llamasligi mumkin.",
+      "steps": {
+        "one": "Safari pastidagi Ulashish tugmasini bosing.",
+        "two": "Ro‘yxatdan Bosh ekranga qo‘shish bandini tanlang.",
+        "three": "Qo‘shish tugmasini bosing va MJL’ni yangi belgidan oching."
+      }
+    },
+    "offline": "Aloqa sust bo‘lsa, ayrim sahifalar keshdan ochilishi mumkin. Kirish, so‘rov yuborish va ma’lumotlarni yangilash uchun internet kerak.",
+    "privacy": "Ilova kontaktlar yoki joylashuvga ruxsat so‘ramaydi. Kabinet himoyalangan server sessiyasidan foydalanadi."
   }
 }
