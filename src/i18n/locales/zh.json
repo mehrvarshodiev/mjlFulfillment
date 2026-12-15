@@ -15,7 +15,8 @@
     "services": "服务与价格",
     "china": "中国卖家专区",
     "about": "公司与仓库",
-    "contacts": "联系方式"
+    "contacts": "联系方式",
+    "app": "移动应用"
   },
   "home": {
     "eyebrow": "专注 Wildberries 与 Ozon 电商履约",
@@ -407,5 +408,49 @@
   "footer": {
     "tagline": "面向电子商务的一站式履约与物流服务。",
     "rights": "版权所有。"
+  },
+  "appInstall": {
+    "eyebrow": "MJL 随身使用",
+    "title": "随时管理您的履约业务",
+    "description": "将 MJL Fulfillment 添加到手机主屏幕，快速访问服务、费用估算、业务申请和客户账户。",
+    "install": "安装应用",
+    "guide": "安装方法",
+    "installed": "应用已安装",
+    "pageCta": "安装 MJL",
+    "featuresTitle": "业务工具，触手可及",
+    "features": {
+      "account": {
+        "title": "客户账户",
+        "text": "在一个地方管理公司信息和客户资料。"
+      },
+      "quote": {
+        "title": "估价与申请",
+        "text": "计算参考费用并提交货运参数。"
+      },
+      "support": {
+        "title": "联系 MJL",
+        "text": "快速打开联系方式和支持渠道。"
+      }
+    },
+    "android": {
+      "title": "Android",
+      "intro": "请使用 Google Chrome 打开本网站。如果浏览器提供安装选项，请点击上方按钮。",
+      "steps": {
+        "one": "点击本页的安装应用，或打开 Chrome 的 ⋮ 菜单。",
+        "two": "选择安装应用或添加到主屏幕。",
+        "three": "确认安装，MJL 图标将出现在应用列表中。"
+      }
+    },
+    "ios": {
+      "title": "iPhone 和 iPad",
+      "intro": "请在 Safari 中打开 mjlfulfillment.vercel.app。应用内浏览器可能不支持安装。",
+      "steps": {
+        "one": "点击 Safari 底部的分享按钮。",
+        "two": "向下滚动并选择添加到主屏幕。",
+        "three": "点击添加，然后从主屏幕图标启动 MJL。"
+      }
+    },
+    "offline": "网络不稳定时，部分页面可能从缓存打开。登录、提交申请和实时数据更新需要网络。",
+    "privacy": "应用不会请求通讯录或定位权限。账户和资料通过受保护的服务器会话访问。"
   }
 }

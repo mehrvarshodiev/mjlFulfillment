@@ -15,7 +15,8 @@
     "services": "Services & pricing",
     "china": "For Chinese sellers",
     "about": "About & warehouse",
-    "contacts": "Contact"
+    "contacts": "Contact",
+    "app": "Mobile app"
   },
   "home": {
     "eyebrow": "Fulfillment for Wildberries & Ozon",
@@ -407,5 +408,49 @@
   "footer": {
     "tagline": "End-to-end fulfillment and logistics for e-commerce.",
     "rights": "All rights reserved."
+  },
+  "appInstall": {
+    "eyebrow": "MJL ON YOUR PHONE",
+    "title": "Fulfillment at your fingertips",
+    "description": "Add MJL Fulfillment to your phone's home screen for quick access to services, estimates, quote requests and your customer account.",
+    "install": "Install app",
+    "guide": "How to install",
+    "installed": "App installed",
+    "pageCta": "Install MJL",
+    "featuresTitle": "Your business tools, always close",
+    "features": {
+      "account": {
+        "title": "Customer account",
+        "text": "Keep your company details and customer profile in one place."
+      },
+      "quote": {
+        "title": "Estimate and request",
+        "text": "Calculate an indicative estimate and send your shipment details."
+      },
+      "support": {
+        "title": "Talk to MJL",
+        "text": "Open contact details and support channels quickly."
+      }
+    },
+    "android": {
+      "title": "Android",
+      "intro": "Open this website in Google Chrome. If installation is offered, use the button above.",
+      "steps": {
+        "one": "Tap Install app on this page or open Chrome's ⋮ menu.",
+        "two": "Choose Install app or Add to Home screen.",
+        "three": "Confirm. The MJL icon will appear with your apps."
+      }
+    },
+    "ios": {
+      "title": "iPhone and iPad",
+      "intro": "Open mjlfulfillment.vercel.app in Safari. In-app browsers may not support installation.",
+      "steps": {
+        "one": "Tap the Share button in Safari.",
+        "two": "Scroll and choose Add to Home Screen.",
+        "three": "Tap Add, then launch MJL from the new home-screen icon."
+      }
+    },
+    "offline": "Pages and interface may load from cache on an unstable connection. Sign-in, quote submission and live data require internet access.",
+    "privacy": "The app does not request access to your contacts or location. Account access and profile data use a protected server session."
   }
 }

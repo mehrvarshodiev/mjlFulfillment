@@ -10,6 +10,7 @@ import { AccountMenu } from "../../auth/AccountMenu";
 const links = [
   { to: "/", key: "navigation.home", end: true },
   { to: "/services", key: "navigation.services" },
+  { to: "/app", key: "navigation.app" },
   { to: "/china", key: "navigation.china" },
   { to: "/about", key: "navigation.about" },
   { to: "/contacts", key: "navigation.contacts" }

@@ -66,6 +66,15 @@ export function HomePage() {
     </section>
 
     <LeadMagnet />
+    <section className="app-promo section-wrap">
+      <div className="app-promo-mark" aria-hidden="true"><span>MJL</span><small>APP</small></div>
+      <div className="app-promo-copy">
+        <span className="section-kicker">{t("appInstall.eyebrow")}</span>
+        <h2>{t("appInstall.title")}</h2>
+        <p>{t("appInstall.description")}</p>
+      </div>
+      <Link to="/app" className="button-primary">{t("appInstall.pageCta")}<ArrowUpRight size={17}/></Link>
+    </section>
     <section className="services-preview section-wrap">
       <div className="section-heading"><div><span className="section-kicker">{t("home.sectionLabels.services")}</span><h2>{t("services.title")}</h2></div><Link to="/services" className="text-link">{t("common.learnMore")}<ArrowUpRight size={16}/></Link></div>
       <div className="service-grid">{services.map(({icon:Icon,title,detail},index)=><article className="service-tile service-tile-reveal" key={detail} style={{ animationDelay: `${index * 70}ms` }}><div className="tile-top"><Icon size={21}/><span>{detail}</span></div><h3>{title}</h3><span className="tile-arrow"><ArrowUpRight size={17}/></span></article>)}</div>

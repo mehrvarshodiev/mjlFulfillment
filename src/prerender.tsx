@@ -16,6 +16,7 @@ import { ServicesPage } from "./pages/ServicesPage";
 import { ChinaSellersPage } from "./pages/ChinaSellersPage";
 import { AboutPage } from "./pages/AboutPage";
 import { ContactsPage } from "./pages/ContactsPage";
+import { AppPage } from "./pages/AppPage";
 import { LoginPage } from "./pages/LoginPage";
 import { UserProfilePage } from "./pages/UserProfilePage";
 import { RequireAuth } from "./auth/RequireAuth";
@@ -98,6 +99,7 @@ export async function prerender(data: { url: string }) {
             <Route path="china" element={<ChinaSellersPage />} />
             <Route path="about" element={<AboutPage />} />
             <Route path="contacts" element={<ContactsPage />} />
+            <Route path="app" element={<AppPage />} />
             <Route path="login" element={<LoginPage />} />
             <Route element={<RequireAuth />}>
               <Route path="userprofile" element={<UserProfilePage />} />

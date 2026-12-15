@@ -1,6 +1,7 @@
 import { Navigate, Route, Routes } from "react-router-dom";
 import { SiteLayout } from "./components/layout/SiteLayout";
 import { HomePage } from "./pages/HomePage";
+import { AppPage } from "./pages/AppPage";
 // These pages are prerendered; eager imports keep the initial hydration tree identical.
 import { ServicesPage } from "./pages/ServicesPage";
 import { ChinaSellersPage } from "./pages/ChinaSellersPage";
@@ -19,6 +20,7 @@ export default function App() {
         <Route path="china" element={<ChinaSellersPage />} />
         <Route path="about" element={<AboutPage />} />
         <Route path="contacts" element={<ContactsPage />} />
+        <Route path="app" element={<AppPage />} />
         <Route path="login" element={<LoginPage />} />
         <Route element={<RequireAuth />}>
           <Route path="userprofile" element={<UserProfilePage />} />
