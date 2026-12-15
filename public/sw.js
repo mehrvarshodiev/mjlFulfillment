@@ -1,5 +1,5 @@
-const CACHE_NAME = "mjl-pwa-shell-v1";
-const APP_SHELL = ["/", "/app", "/manifest.webmanifest", "/pwa-icon.svg", "/favicon.svg", "/offline.html"];
+const CACHE_NAME = "mjl-pwa-shell-v2";
+const APP_SHELL = ["/", "/app", "/manifest.webmanifest", "/pwa-icon.svg", "/pwa-icon-192.png", "/pwa-icon-512.png", "/favicon.svg", "/offline.html"];
 
 self.addEventListener("install", (event) => {
   event.waitUntil(caches.open(CACHE_NAME).then((cache) => cache.addAll(APP_SHELL)).then(() => self.skipWaiting()));
