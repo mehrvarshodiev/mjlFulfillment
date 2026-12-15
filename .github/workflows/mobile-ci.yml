@@ -1,13 +1,14 @@
 name: Mobile App CI
 
 on:
+  workflow_dispatch:
   pull_request:
     paths:
       - "apps/mobile/**"
       - "api/quote.ts"
       - ".github/workflows/mobile-ci.yml"
   push:
-    branches: [main]
+    branches: ["**"]
     paths:
       - "apps/mobile/**"
       - "api/quote.ts"
