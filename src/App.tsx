@@ -19,7 +19,7 @@ export default function App() {
         <Route path="services" element={<ServicesPage />} />
         <Route path="china" element={<ChinaSellersPage />} />
         <Route path="about" element={<AboutPage />} />
-        <Route path="contacts" element={<ContactsPage />} />
+        <Route element={<RequireAuth />}><Route path="contacts" element={<ContactsPage />} /></Route>
         <Route path="app" element={<AppPage />} />
         <Route path="login" element={<LoginPage />} />
         <Route element={<RequireAuth />}>
