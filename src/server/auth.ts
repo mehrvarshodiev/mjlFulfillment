@@ -126,7 +126,8 @@ export const auth = betterAuth({
                   ? profile.preferred_username
                   : "";
                 const fullName = typeof profile.name === "string" ? profile.name.trim() : "";
-                // Prefer the username from Telegram’s verified OIDC profile so the client portal can safely identify it.\n                const name = username ? `@${username}` : fullName || `Telegram user ${telegramId}`;
+                // Prefer the username from Telegram’s verified OIDC profile so the client portal can safely identify it.
+                const name = username ? `@${username}` : fullName || `Telegram user ${telegramId}`;
                 return {
                   email: `telegram-${telegramId}@telegram.mjlfulfillment.invalid`,
                   name,
