@@ -15,6 +15,7 @@ export function LoginPage() {
   const language = (i18n.resolvedLanguage || "ru").split("-")[0] ?? "ru";
   const localizedLanguages = new Set<string>(["en", "zh", "ky", "kk", "uz", "tg"]);
   const profilePath = localizedLanguages.has(language) ? `/${language}/userprofile` : "/userprofile";
+  const returnPath = state?.from || profilePath;
   const localizedLoginPath = localizedLanguages.has(language) ? `/${language}/login` : "/login";
   const providerError = new URLSearchParams(location.search).has("error");
   const [authMethods, setAuthMethods] = useState<{ google: boolean; yandex: boolean; telegram: boolean; magicLink: boolean } | null>(null);
@@ -50,8 +51,8 @@ export function LoginPage() {
     try {
       const result = await authClient.signIn.social({
         provider: "google",
-        callbackURL: profilePath,
-        newUserCallbackURL: profilePath,
+        callbackURL: returnPath,
+        newUserCallbackURL: returnPath,
         errorCallbackURL: localizedLoginPath
       });
       if (result.error) {
@@ -76,8 +77,8 @@ export function LoginPage() {
       const result = await authClient.signIn.social({
         provider: "telegram-oidc",
         scopes: ["openid", "profile"],
-        callbackURL: profilePath,
-        newUserCallbackURL: profilePath,
+        callbackURL: returnPath,
+        newUserCallbackURL: returnPath,
         errorCallbackURL: localizedLoginPath
       });
       if (result.error) {

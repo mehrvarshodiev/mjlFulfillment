@@ -116,6 +116,7 @@ export default async function handler(req: ApiRequest, res: ApiResponse) {
 
   try {
     const sql = neon(databaseUrl);
+    await sql`ALTER TABLE "user" ADD COLUMN IF NOT EXISTS telegram_username TEXT`;
     await sql`CREATE TABLE IF NOT EXISTS mjl_customer_profiles (
       user_id TEXT PRIMARY KEY,
       contact_name VARCHAR(160) NOT NULL DEFAULT '',
@@ -139,7 +140,15 @@ export default async function handler(req: ApiRequest, res: ApiResponse) {
       const rows = await sql`SELECT contact_name, company_name, inn, phone, telegram, telegram_user_id, marketplaces, fulfillment_model
         FROM mjl_customer_profiles WHERE user_id = ${session.user.id} LIMIT 1`;
       if (!rows[0]) return res.status(404).json({ ok: false, code: "profile_not_found" });
-      return res.status(200).json({ ok: true, profile: toProfile(rows[0] as Record<string, unknown>) });
+      const profile = toProfile(rows[0] as Record<string, unknown>);
+      const telegramLoginName = typeof session.user.telegramUsername === "string"
+        ? session.user.telegramUsername.toLowerCase()
+        : "";
+      if (telegramLoginName) {
+        profile.telegram = profile.telegram || telegramLoginName;
+        profile.telegramVerified = true;
+      }
+      return res.status(200).json({ ok: true, profile, telegramLoginVerified: Boolean(telegramLoginName) });
     }
 
     const body = parseBody(req.body);

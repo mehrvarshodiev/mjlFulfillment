@@ -64,6 +64,16 @@ export const auth = betterAuth({
       generateId: false
     }
   },
+  user: {
+    additionalFields: {
+      telegramUsername: {
+        type: "string",
+        required: false,
+        input: false,
+        fieldName: "telegram_username"
+      }
+    }
+  },
   emailAndPassword: { enabled: false },
   socialProviders: googleConfigured
     ? {
@@ -130,6 +140,7 @@ export const auth = betterAuth({
                 return {
                   email: `telegram-${telegramId}@telegram.mjlfulfillment.invalid`,
                   name,
+                  telegramUsername: username || undefined,
                   image: typeof profile.picture === "string" ? profile.picture : undefined,
                   emailVerified: false
                 };

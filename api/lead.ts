@@ -1,4 +1,5 @@
 import { normalizeTelegramUsername, verifyTelegramProof } from "./telegram-auth.js";
+import { auth } from "../src/server/auth.js";
 import { calculateEstimate } from "../src/features/calculator/calculateEstimate.js";
 import { parseCalculatorQuoteContext, type CalculatorQuoteContext } from "../src/features/calculator/quoteContext.js";
 import {
@@ -90,6 +91,15 @@ function isAllowedOrigin(req: ApiRequest): boolean {
   }
 }
 
+function requestHeaders(req: ApiRequest): Headers {
+  const headers = new Headers();
+  for (const [key, value] of Object.entries(req.headers)) {
+    if (typeof value === "string") headers.set(key, value);
+    else if (Array.isArray(value)) headers.set(key, value.join(", "));
+  }
+  return headers;
+}
+
 function rateLimited(req: ApiRequest): boolean {
   const forwarded = req.headers["x-forwarded-for"];
   const ip = (typeof forwarded === "string" ? forwarded.split(",")[0] ?? "unknown" : "unknown").trim();
@@ -114,6 +124,17 @@ export default async function handler(req: ApiRequest, res: ApiResponse) {
   }
   if (!isAllowedOrigin(req)) {
     return res.status(403).json({ ok: false, code: "origin_not_allowed" });
+  }
+
+  // Enforce authentication on the server as well as in the React route guard.
+  let session;
+  try {
+    session = await auth.api.getSession({ headers: requestHeaders(req) });
+  } catch {
+    return res.status(503).json({ ok: false, code: "authentication_unavailable" });
+  }
+  if (!session) {
+    return res.status(401).json({ ok: false, code: "authentication_required" });
   }
   const contentLength = Number(req.headers["content-length"] ?? 0);
   if (contentLength > 12_000) {
@@ -165,7 +186,10 @@ export default async function handler(req: ApiRequest, res: ApiResponse) {
     if (!telegramUsername) {
       return res.status(400).json({ ok: false, code: "invalid_telegram_username" });
     }
-    if (!verifyTelegramProof(req.headers.cookie, telegramUsername)) {
+    const telegramLoginMatches =
+      typeof session.user.telegramUsername === "string" &&
+      session.user.telegramUsername.toLowerCase() === telegramUsername;
+    if (!telegramLoginMatches && !verifyTelegramProof(req.headers.cookie, telegramUsername)) {
       return res.status(400).json({ ok: false, code: "telegram_not_verified" });
     }
     lead.telegram = `@${telegramUsername}`;
