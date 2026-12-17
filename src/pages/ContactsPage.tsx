@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import { createPortal } from "react-dom";
 import { useTranslation } from "react-i18next";
+import { useLocation, useNavigate } from "react-router-dom";
 import { authClient } from "../auth/auth-client";
 import { parseCalculatorQuoteContext, type CalculatorQuoteContext } from "../features/calculator/quoteContext";
 import {
@@ -9,6 +10,8 @@ import {
   Clock3,
   Globe2,
   LoaderCircle,
+  LockKeyhole,
+  LogIn,
   MessageCircle,
   PackageCheck,
   Send,
@@ -42,6 +45,7 @@ type SavedForm = {
   form: FormState;
   consent: boolean;
   calculator?: CalculatorContext | null;
+  verifiedUsername?: string;
 };
 
 function isCalculatorContext(value: unknown): value is CalculatorContext {
@@ -51,6 +55,7 @@ function isCalculatorContext(value: unknown): value is CalculatorContext {
 type TelegramVerification = "idle" | "loading" | "verified" | "invalid" | "error" | "cancelled" | "mismatch";
 
 const FORM_STORAGE_KEY = "mjl-contact-form-v1";
+const AUTH_DRAFT_STORAGE_KEY = "mjl-contact-auth-draft-v1";
 const TELEGRAM_USERNAME_PATTERN = /^[A-Za-z][A-Za-z0-9_]{4,31}$/;
 
 function normalizeTelegramUsername(value: string): string | null {
@@ -67,6 +72,7 @@ function getLeadErrorKey(code: string | null): string {
     case "invalid_calculator_context": return "contacts.errorInvalid";
     case "invalid_telegram_username": return "contacts.telegramInvalid";
     case "telegram_not_verified": return "contacts.telegramNotVerified";
+    case "draft_storage_unavailable": return "contacts.authDraftStorageError";
     case "timeout":
     case "network":
     case "request_failed": return "contacts.errorTemporary";
@@ -88,7 +94,9 @@ const initialForm: FormState = {
 
 export function ContactsPage() {
   const { t } = useTranslation();
-  const { data: session } = authClient.useSession();
+  const location = useLocation();
+  const navigate = useNavigate();
+  const { data: session, isPending: sessionPending } = authClient.useSession();
   const [form, setForm] = useState<FormState>(initialForm);
   const [consent, setConsent] = useState(false);
   const [status, setStatus] = useState<"idle" | "sending" | "success" | "error">("idle");
@@ -97,10 +105,14 @@ export function ContactsPage() {
   const [telegramVerification, setTelegramVerification] = useState<TelegramVerification>("idle");
   const [verifiedUsername, setVerifiedUsername] = useState("");
   const [showSuccessModal, setShowSuccessModal] = useState(false);
+  const [showAuthDialog, setShowAuthDialog] = useState(false);
+  const [authDraftRestored, setAuthDraftRestored] = useState(false);
   const [leadId, setLeadId] = useState("");
   const [calculatorContext, setCalculatorContext] = useState<CalculatorContext | null>(null);
   const modalCloseRef = useRef<HTMLButtonElement>(null);
   const successModalRef = useRef<HTMLElement>(null);
+  const authDialogFocusRef = useRef<HTMLButtonElement>(null);
+  const authDialogRef = useRef<HTMLElement>(null);
 
   useEffect(() => {
     let active = true;
@@ -197,6 +209,62 @@ export function ContactsPage() {
       active = false;
     };
   }, []);
+
+  // Restore the saved request only after the visitor signs in and returns here.
+  useEffect(() => {
+    if (!session?.user?.id) return;
+    try {
+      const saved = sessionStorage.getItem(AUTH_DRAFT_STORAGE_KEY);
+      if (!saved) return;
+      const parsed = JSON.parse(saved) as Partial<SavedForm>;
+      if (!parsed.form || typeof parsed.form !== "object") {
+        sessionStorage.removeItem(AUTH_DRAFT_STORAGE_KEY);
+        return;
+      }
+      const restoredForm = { ...initialForm, ...parsed.form, website: "" };
+      setForm(restoredForm);
+      setConsent(parsed.consent === true);
+      if (isCalculatorContext(parsed.calculator)) setCalculatorContext(parsed.calculator);
+      const verified = typeof parsed.verifiedUsername === "string"
+        ? normalizeTelegramUsername(parsed.verifiedUsername)
+        : null;
+      if (verified && normalizeTelegramUsername(restoredForm.telegram) === verified) {
+        setVerifiedUsername(verified);
+        setTelegramVerification("verified");
+      }
+      setAuthDraftRestored(true);
+      sessionStorage.removeItem(AUTH_DRAFT_STORAGE_KEY);
+    } catch {
+      // A malformed or unavailable draft must never prevent access to contacts.
+    }
+  }, [session?.user?.id]);
+
+  useEffect(() => {
+    if (!showAuthDialog) return;
+    const previousOverflow = document.body.style.overflow;
+    const previouslyFocused = document.activeElement instanceof HTMLElement ? document.activeElement : null;
+    document.body.style.overflow = "hidden";
+    const focusFrame = window.requestAnimationFrame(() => authDialogFocusRef.current?.focus());
+    const handleDialogKeyDown = (event: KeyboardEvent) => {
+      if (event.key === "Escape") { setShowAuthDialog(false); return; }
+      if (event.key !== "Tab") return;
+      const focusable = authDialogRef.current?.querySelectorAll<HTMLElement>(
+        'a[href], button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])'
+      );
+      if (!focusable?.length) return;
+      const first = focusable[0];
+      const last = focusable[focusable.length - 1];
+      if (event.shiftKey && document.activeElement === first) { event.preventDefault(); last?.focus(); }
+      else if (!event.shiftKey && document.activeElement === last) { event.preventDefault(); first?.focus(); }
+    };
+    window.addEventListener("keydown", handleDialogKeyDown);
+    return () => {
+      window.cancelAnimationFrame(focusFrame);
+      document.body.style.overflow = previousOverflow;
+      window.removeEventListener("keydown", handleDialogKeyDown);
+      if (previouslyFocused?.isConnected) previouslyFocused.focus();
+    };
+  }, [showAuthDialog]);
 
   // Reuse the authenticated customer profile so repeat requests need fewer manual steps.
   useEffect(() => {
@@ -317,10 +385,42 @@ export function ContactsPage() {
     window.location.assign(`/api/telegram-auth?${params.toString()}`);
   }
 
+  function saveAuthDraft(): boolean {
+    try {
+      sessionStorage.setItem(AUTH_DRAFT_STORAGE_KEY, JSON.stringify({
+        form, consent, calculator: calculatorContext, verifiedUsername
+      } satisfies SavedForm));
+      return true;
+    } catch { return false; }
+  }
+
+  function goToSignIn() {
+    if (!saveAuthDraft()) {
+      setShowAuthDialog(false);
+      setErrorCode("draft_storage_unavailable");
+      setStatus("error");
+      return;
+    }
+    const returnTo = `${location.pathname}${location.search}${location.hash}`;
+    setShowAuthDialog(false);
+    navigate("/login", { state: { from: returnTo } });
+  }
+
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    if (status === "sending") return;
+    if (status === "sending" || sessionPending) return;
     setErrorCode(null);
+
+    // Keep contacts public; gate only the action that creates a lead.
+    if (!session) {
+      if (!saveAuthDraft()) {
+        setErrorCode("draft_storage_unavailable");
+        setStatus("error");
+        return;
+      }
+      setShowAuthDialog(true);
+      return;
+    }
 
     const telegramUsername = normalizeTelegramUsername(form.telegram);
     if (form.telegram.trim() && !telegramUsername) {
@@ -338,6 +438,7 @@ export function ContactsPage() {
     try {
       const response = await fetch("/api/lead", {
         method: "POST",
+        credentials: "include",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ ...form, calculator: calculatorContext }),
         signal: AbortSignal.timeout(12_000)
@@ -345,6 +446,16 @@ export function ContactsPage() {
       const result = await response.json().catch(() => ({})) as LeadApiResult;
 
       if (!response.ok || !result.ok) {
+        if (response.status === 401 || result.code === "authentication_required") {
+          if (!saveAuthDraft()) {
+            setErrorCode("draft_storage_unavailable");
+            setStatus("error");
+            return;
+          }
+          setStatus("idle");
+          setShowAuthDialog(true);
+          return;
+        }
         setErrorCode(result.code || "request_failed");
         if (result.code === "telegram_not_verified") {
           setVerifiedUsername("");
@@ -359,6 +470,7 @@ export function ContactsPage() {
       setShowSuccessModal(true);
       setForm(initialForm);
       setConsent(false);
+      setAuthDraftRestored(false);
       setCalculatorContext(null);
       setVerifiedUsername("");
       setTelegramVerification("idle");
@@ -490,10 +602,12 @@ export function ContactsPage() {
             <span>{t("contacts.privacy")}</span>
           </label>
 
-          <button className="button-primary contacts-submit" type="submit" disabled={status === "sending"}>
-            {status === "sending" ? t("contacts.sending") : t("contacts.submit")}
-            {status === "sending" ? <LoaderCircle className="contacts-submit-spinner" size={16}/> : <Send size={16}/>}
+          <button className="button-primary contacts-submit" type="submit" disabled={status === "sending" || sessionPending}>
+            {sessionPending ? t("contacts.authSessionChecking") : status === "sending" ? t("contacts.sending") : t("contacts.submit")}
+            {sessionPending || status === "sending" ? <LoaderCircle className="contacts-submit-spinner" size={16}/> : <Send size={16}/>}
           </button>
+
+          {authDraftRestored && <p className="contacts-auth-restored" role="status"><BadgeCheck size={16}/>{t("contacts.authRequiredRestored")}</p>}
 
           {status === "error" && (
             <p className="contacts-feedback error" role="alert">
@@ -509,6 +623,31 @@ export function ContactsPage() {
       <article><span><Truck size={19}/></span><h3>{t("contacts.stepTwoTitle")}</h3><p>{t("contacts.stepTwoDescription")}</p></article>
       <article><span><Globe2 size={19}/></span><h3>{t("contacts.stepThreeTitle")}</h3><p>{t("contacts.stepThreeDescription")}</p></article>
     </section>
+
+    {showAuthDialog && createPortal(
+      <div className="contacts-success-overlay" role="presentation" onMouseDown={(event) => {
+        if (event.target === event.currentTarget) setShowAuthDialog(false);
+      }}>
+        <section ref={authDialogRef} className="contacts-success-modal contacts-auth-modal"
+          role="dialog" aria-modal="true" aria-labelledby="contacts-auth-title" aria-describedby="contacts-auth-description">
+          <button className="contacts-success-close" type="button" aria-label={t("contacts.authRequiredCancel")}
+            onClick={() => setShowAuthDialog(false)}><X size={18}/></button>
+          <div className="contacts-success-icon" aria-hidden="true"><LockKeyhole size={32} strokeWidth={2}/></div>
+          <span className="contacts-success-eyebrow">MJL FULFILLMENT</span>
+          <h2 id="contacts-auth-title">{t("contacts.authRequiredTitle")}</h2>
+          <p id="contacts-auth-description">{t("contacts.authRequiredDescription")}</p>
+          <div className="contacts-auth-actions">
+            <button ref={authDialogFocusRef} className="button-primary contacts-success-action" type="button" onClick={goToSignIn}>
+              <LogIn size={17}/>{t("contacts.authRequiredAction")}
+            </button>
+            <button className="contacts-auth-secondary" type="button" onClick={() => setShowAuthDialog(false)}>
+              {t("contacts.authRequiredCancel")}
+            </button>
+          </div>
+        </section>
+      </div>,
+      document.body
+    )}
 
     {showSuccessModal && createPortal(
       <div

@@ -403,7 +403,14 @@
     "successTitle": "Your inquiry is received!",
     "successDescription": "Thank you for contacting MJL Fulfillment. We have received your details and our team will get back to you within one business day.",
     "successReference": "Your inquiry reference",
-    "successClose": "Done"
+    "successClose": "Done",
+    "authRequiredTitle": "Sign in to send your request",
+    "authRequiredDescription": "Your form has been saved. After signing in, you will return here to review it and submit it. Your request will not be sent before you sign in.",
+    "authRequiredAction": "Sign in and continue",
+    "authRequiredCancel": "Return to the form",
+    "authRequiredRestored": "You're signed in. Your request details have been restored — review them and select Send request.",
+    "authSessionChecking": "Checking sign-in…",
+    "authDraftStorageError": "We couldn't save the completed form in this browser. Keep this page open and try again."
   },
   "footer": {
     "tagline": "End-to-end fulfillment and logistics for e-commerce.",

@@ -403,7 +403,14 @@
     "successTitle": "咨询已成功提交！",
     "successDescription": "感谢您联系 MJL Fulfillment。我们已收到您的信息，团队将在一个工作日内与您联系。",
     "successReference": "咨询编号",
-    "successClose": "完成"
+    "successClose": "完成",
+    "authRequiredTitle": "登录后即可提交申请",
+    "authRequiredDescription": "表单内容已保存。登录后您将返回此页面，请检查申请内容并再次点击“提交”。登录前不会发送申请。",
+    "authRequiredAction": "登录并继续",
+    "authRequiredCancel": "返回表单",
+    "authRequiredRestored": "您已登录，申请内容已恢复。请检查后点击“提交申请”。",
+    "authSessionChecking": "正在检查登录状态…",
+    "authDraftStorageError": "无法在此浏览器中保存表单。请保持页面打开后重试。"
   },
   "footer": {
     "tagline": "面向电子商务的一站式履约与物流服务。",
