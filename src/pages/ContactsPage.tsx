@@ -205,11 +205,10 @@ export function ContactsPage() {
     fetch("/api/customer-profile", { credentials: "include", cache: "no-store" })
       .then(async (response) => {
         if (!response.ok) return null;
-        const result = await response.json() as { ok?: boolean; profile?: {
-          contactName?: string; phone?: string; companyName?: string;
-          telegram?: string; telegramLoginVerified?: boolean;
+        const result = await response.json() as { ok?: boolean; telegramLoginVerified?: boolean; profile?: {
+          contactName?: string; phone?: string; companyName?: string; telegram?: string;
         } };
-        return result.ok ? result.profile ?? null : null;
+        return result.ok ? { ...(result.profile ?? {}), telegramLoginVerified: result.telegramLoginVerified } : null;
       })
       .then((profile) => {
         if (!active || !profile) return;
