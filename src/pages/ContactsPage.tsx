@@ -207,13 +207,13 @@ export function ContactsPage() {
         if (!response.ok) return null;
         const result = await response.json() as { ok?: boolean; profile?: {
           contactName?: string; phone?: string; companyName?: string;
-          telegram?: string; telegramVerified?: boolean;
+          telegram?: string; telegramLoginVerified?: boolean;
         } };
         return result.ok ? result.profile ?? null : null;
       })
       .then((profile) => {
         if (!active || !profile) return;
-        const username = profile.telegramVerified
+        const username = profile.telegramLoginVerified
           ? normalizeTelegramUsername(profile.telegram ?? "")
           : null;
         setForm((current) => ({
