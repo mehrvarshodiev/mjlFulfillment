@@ -1,8 +1,26 @@
 import type { IncomingMessage, ServerResponse } from "node:http";
 import { toNodeHandler } from "better-auth/node";
+import { neon } from "@neondatabase/serverless";
 import { auth } from "./auth.js";
 
 const handleAuth = toNodeHandler(auth.handler);
+
+let telegramSchemaReady: Promise<void> | null = null;
+
+function ensureTelegramUsernameColumn(): Promise<void> {
+  if (!telegramSchemaReady) {
+    const databaseUrl = process.env.DATABASE_URL;
+    if (!databaseUrl) throw new Error("DATABASE_URL is required for authentication.");
+    const sql = neon(databaseUrl);
+    telegramSchemaReady = sql`ALTER TABLE "user" ADD COLUMN IF NOT EXISTS telegram_username TEXT`
+      .then(() => undefined)
+      .catch((error: unknown) => {
+        telegramSchemaReady = null;
+        throw error;
+      });
+  }
+  return telegramSchemaReady;
+}
 
 export async function authHandler(req: IncomingMessage, res: ServerResponse) {
   const requestUrl = new URL(req.url || "/", "http://vercel.local");
@@ -45,6 +63,7 @@ export async function authHandler(req: IncomingMessage, res: ServerResponse) {
   });
 
   try {
+    await ensureTelegramUsernameColumn();
     await handleAuth(req, res);
   } catch (error) {
     const candidate = error instanceof Error ? error : new Error("Unknown authentication handler error");
