@@ -147,7 +147,7 @@ export default async function handler(req: ApiRequest, res: ApiResponse) {
         profile.telegram = profile.telegram || telegramLoginName;
         profile.telegramVerified = true;
       }
-      return res.status(200).json({ ok: true, profile });
+      return res.status(200).json({ ok: true, profile, telegramLoginVerified: Boolean(telegramLoginName) });
     }
 
     const body = parseBody(req.body);
