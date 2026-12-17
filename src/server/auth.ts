@@ -64,6 +64,16 @@ export const auth = betterAuth({
       generateId: false
     }
   },
+  user: {
+    additionalFields: {
+      telegramUsername: {
+        type: "string",
+        required: false,
+        input: false,
+        fieldName: "telegram_username"
+      }
+    }
+  },
   emailAndPassword: { enabled: false },
   socialProviders: googleConfigured
     ? {
@@ -126,11 +136,11 @@ export const auth = betterAuth({
                   ? profile.preferred_username
                   : "";
                 const fullName = typeof profile.name === "string" ? profile.name.trim() : "";
-                // Prefer the username from Telegram’s verified OIDC profile so the client portal can safely identify it.
-                const name = username ? `@${username}` : fullName || `Telegram user ${telegramId}`;
+                const name = fullName || (username ? `@${username}` : `Telegram user ${telegramId}`);
                 return {
                   email: `telegram-${telegramId}@telegram.mjlfulfillment.invalid`,
                   name,
+                  telegramUsername: username || undefined,
                   image: typeof profile.picture === "string" ? profile.picture : undefined,
                   emailVerified: false
                 };
