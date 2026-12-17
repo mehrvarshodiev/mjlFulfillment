@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import { createPortal } from "react-dom";
 import { useTranslation } from "react-i18next";
+import { authClient } from "../auth/auth-client";
 import { parseCalculatorQuoteContext, type CalculatorQuoteContext } from "../features/calculator/quoteContext";
 import {
   BadgeCheck,
@@ -87,6 +88,7 @@ const initialForm: FormState = {
 
 export function ContactsPage() {
   const { t } = useTranslation();
+  const { data: session } = authClient.useSession();
   const [form, setForm] = useState<FormState>(initialForm);
   const [consent, setConsent] = useState(false);
   const [status, setStatus] = useState<"idle" | "sending" | "success" | "error">("idle");
@@ -195,6 +197,42 @@ export function ContactsPage() {
       active = false;
     };
   }, []);
+
+  // Reuse the authenticated customer profile so repeat requests need fewer manual steps.
+  useEffect(() => {
+    if (!session?.user?.id) return;
+    let active = true;
+    fetch("/api/customer-profile", { credentials: "include", cache: "no-store" })
+      .then(async (response) => {
+        if (!response.ok) return null;
+        const result = await response.json() as { ok?: boolean; profile?: {
+          contactName?: string; phone?: string; companyName?: string;
+          telegram?: string; telegramVerified?: boolean;
+        } };
+        return result.ok ? result.profile ?? null : null;
+      })
+      .then((profile) => {
+        if (!active || !profile) return;
+        const username = profile.telegramVerified
+          ? normalizeTelegramUsername(profile.telegram ?? "")
+          : null;
+        setForm((current) => ({
+          ...current,
+          name: current.name || profile.contactName || "",
+          phone: current.phone || profile.phone || "",
+          company: current.company || profile.companyName || "",
+          telegram: current.telegram || (username ? `@${username}` : "")
+        }));
+        if (username) {
+          setVerifiedUsername(username);
+          setTelegramVerification("verified");
+        }
+      })
+      .catch(() => {
+        // Keep the contact form usable if the optional profile prefill is unavailable.
+      });
+    return () => { active = false; };
+  }, [session?.user?.id]);
 
   useEffect(() => {
     if (!showSuccessModal) return;
@@ -406,6 +444,7 @@ export function ContactsPage() {
                   autoComplete="off"
                   maxLength={80}
                   value={form.telegram}
+                  readOnly={Boolean(verifiedUsername)}
                   onChange={(e) => update("telegram", e.target.value)}
                   placeholder="@username"
                   aria-describedby="contacts-telegram-help"
