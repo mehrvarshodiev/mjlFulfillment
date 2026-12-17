@@ -2162,3 +2162,24 @@ textarea:focus-visible {
 [data-theme="light"] .app-install-feature,[data-theme="light"] .app-install-guide-card{background:#fff;border-color:#e0e7f0;box-shadow:0 12px 32px rgb(15 23 42 / 5%)}
 @media(max-width:900px){.app-install-hero{min-height:0;padding-top:62px;grid-template-columns:1fr;gap:40px}.app-device-frame{transform:none}.app-install-feature-grid{grid-template-columns:1fr}.app-install-guide-grid{grid-template-columns:1fr}}
 @media(max-width:640px){.app-promo{align-items:flex-start;flex-wrap:wrap;padding:22px;margin-top:42px;margin-bottom:54px}.app-promo-mark{width:58px;height:58px;flex-basis:58px;border-radius:17px}.app-promo-copy{flex-basis:calc(100% - 86px)}.app-promo>.button-primary{width:100%}.app-install-hero{padding-top:46px;padding-bottom:30px}.app-install-copy h1{font-size:clamp(38px,12vw,54px)}.app-device-frame{min-height:440px}.app-install-features,.app-install-guide{margin-top:48px}.app-install-feature,.app-install-guide-card{padding:21px}}
+
+
+/* Sign-in prompt displayed after submitting the public contact form. */
+.contacts-auth-modal .contacts-success-icon {
+  border-color: rgb(96 165 250 / 36%);
+  background: radial-gradient(circle at 30% 20%, rgb(96 165 250 / 20%), transparent 65%), linear-gradient(145deg, rgb(37 99 235 / 20%), rgb(37 99 235 / 7%));
+  box-shadow: 0 0 0 7px rgb(96 165 250 / 5%), 0 15px 42px rgb(37 99 235 / 16%);
+  color: #8bbaff;
+}
+.contacts-auth-actions { display: grid; gap: 10px; margin-top: 24px; }
+.contacts-auth-actions .contacts-success-action { margin-top: 0; gap: 9px; }
+.contacts-auth-secondary {
+  display: inline-flex; width: 100%; min-height: 48px; align-items: center; justify-content: center;
+  border: 1px solid rgb(148 163 184 / 19%); border-radius: 14px; background: rgb(255 255 255 / 4%);
+  color: #b7c6d9; font: inherit; font-size: 12px; font-weight: 750; cursor: pointer;
+  transition: background .18s ease, border-color .18s ease, color .18s ease;
+}
+.contacts-auth-secondary:hover { border-color: rgb(147 197 253 / 38%); background: rgb(96 165 250 / 9%); color: #fff; }
+.contacts-auth-secondary:focus-visible { outline: 2px solid #93c5fd; outline-offset: 4px; }
+.contacts-auth-restored { display: flex; align-items: flex-start; gap: 9px; margin: 15px 0 0; color: #83dcb6; font-size: 11px; line-height: 1.65; }
+.contacts-auth-restored svg { flex: 0 0 auto; margin-top: 1px; }

@@ -403,7 +403,14 @@
     "successTitle": "So‘rovingiz qabul qilindi!",
     "successDescription": "MJL Fulfillment bilan bog‘langaningiz uchun rahmat. Ma’lumotlaringizni oldik va jamoamiz bir ish kuni ichida siz bilan bog‘lanadi.",
     "successReference": "So‘rov raqami",
-    "successClose": "Tayyor"
+    "successClose": "Tayyor",
+    "authRequiredTitle": "So‘rov yuborish uchun tizimga kiring",
+    "authRequiredDescription": "Forma ma’lumotlari saqlandi. Tizimga kirgach shu sahifaga qaytasiz — so‘rovni tekshirib, yana yuboring. Tizimga kirmaguningizcha so‘rov yuborilmaydi.",
+    "authRequiredAction": "Kirish va davom etish",
+    "authRequiredCancel": "Formaga qaytish",
+    "authRequiredRestored": "Tizimga kirdingiz. So‘rov ma’lumotlari tiklandi — tekshirib, «So‘rov yuborish» tugmasini bosing.",
+    "authSessionChecking": "Kirish holati tekshirilmoqda…",
+    "authDraftStorageError": "Formani ushbu brauzerda saqlab bo‘lmadi. Sahifani yopmang va qayta urinib ko‘ring."
   },
   "footer": {
     "tagline": "Elektron tijorat uchun to‘liq fulfilment va logistika xizmatlari.",
