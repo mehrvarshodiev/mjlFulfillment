@@ -14,7 +14,8 @@ export function LoginPage() {
   const { data: session, isPending: sessionPending } = authClient.useSession();
   const language = (i18n.resolvedLanguage || "ru").split("-")[0] ?? "ru";
   const localizedLanguages = new Set<string>(["en", "zh", "ky", "kk", "uz", "tg"]);
-  const profilePath = localizedLanguages.has(language) ? `/${language}/userprofile` : "/userprofile";\n  const returnPath = state?.from || profilePath;
+  const profilePath = localizedLanguages.has(language) ? `/${language}/userprofile` : "/userprofile";
+  const returnPath = state?.from || profilePath;
   const localizedLoginPath = localizedLanguages.has(language) ? `/${language}/login` : "/login";
   const providerError = new URLSearchParams(location.search).has("error");
   const [authMethods, setAuthMethods] = useState<{ google: boolean; yandex: boolean; telegram: boolean; magicLink: boolean } | null>(null);
