@@ -187,8 +187,8 @@ export default async function handler(req: ApiRequest, res: ApiResponse) {
       return res.status(400).json({ ok: false, code: "invalid_telegram_username" });
     }
     const telegramLoginMatches =
-      session.user.email?.endsWith("@telegram.mjlfulfillment.invalid") === true &&
-      session.user.name.toLowerCase() === `@${telegramUsername}`;
+      typeof session.user.telegramUsername === "string" &&
+      session.user.telegramUsername.toLowerCase() === telegramUsername;
     if (!telegramLoginMatches && !verifyTelegramProof(req.headers.cookie, telegramUsername)) {
       return res.status(400).json({ ok: false, code: "telegram_not_verified" });
     }
