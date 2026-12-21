@@ -114,3 +114,18 @@ After adding or changing Vercel environment variables and completing the databas
 - Requests and shipment history are currently a UI placeholder. A future CRM/shipment API can populate that section without changing authentication.
 - Account profile and sign-out controls appear in the desktop header and mobile navigation.
 - Login and profile labels are localized in RU, EN, ZH, KY, KK, UZ and TG.
+
+
+## Web administration
+
+The protected web CRM workspace is available at `/admin` after signing in with the Telegram OIDC account used by the private CRM administrator. The server verifies the Better Auth session and matches the verified Telegram-derived account identifier to `TELEGRAM_CHAT_ID`; hiding the route in the browser is not the security boundary.
+
+The admin API (`/api/admin`) provides:
+- Lead overview and status statistics.
+- Paginated lead list and status filtering.
+- Lead details, status updates and internal notes.
+- Same-origin checks for write operations and no-store responses.
+
+The web workspace shares the existing `mjl_leads` and `mjl_lead_events` tables with the Telegram CRM bot. Changes made in the website and Telegram are therefore reflected in the same lead records. No separate database or parallel CRM is created.
+
+For admin access, use the same Telegram account whose numeric user ID is configured as `TELEGRAM_CHAT_ID`, and ensure Telegram OIDC sign-in is configured as described above. If the account does not match the private CRM administrator, the API returns `403 admin_access_required`.
