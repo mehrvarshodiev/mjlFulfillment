@@ -142,6 +142,8 @@ export default async function handler(req: AdminRequest, res: AdminResponse) {
     if (action === "note") {
       const note = clean(body.note, 1000);
       if (!note) return res.status(400).json({ ok: false, code: "note_required" });
+      const existing = await getLead(sql, leadId);
+      if (!existing) return res.status(404).json({ ok: false, code: "lead_not_found" });
       const updated = await appendLeadNote(sql, leadId, note, `web:${session.user.id}`);
       if (!updated) return res.status(404).json({ ok: false, code: "lead_not_found" });
       return res.status(200).json({ ok: true, lead: updated });
