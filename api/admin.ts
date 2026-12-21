@@ -8,8 +8,6 @@ import {
   getLeadStats,
   listLeads,
   updateLeadStatus,
-  type ApiRequest,
-  type ApiResponse,
   type LeadFilter,
   type LeadStatus
 } from "../telegram-crm.js";
