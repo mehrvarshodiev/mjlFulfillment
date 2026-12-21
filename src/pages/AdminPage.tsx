@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useMemo, useState, type FormEvent } from "react";
 import {
-  Activity, ArrowLeft, ArrowUpRight, Building2, CheckCircle2, ChevronLeft, ChevronRight,
+  Activity, ArrowUpRight, Building2, CheckCircle2, ChevronLeft, ChevronRight,
   Clock3, Filter, Globe2, LayoutDashboard, LoaderCircle, LogOut, MessageSquareText,
   PackageCheck, Phone, RefreshCw, Search, Send, ShieldAlert, Users, X
 } from "lucide-react";
@@ -98,7 +98,7 @@ export function AdminPage() {
     }
   }, [filter, offset]);
 
-  useEffect(() => { void load(0, "all"); }, []);
+  useEffect(() => { void load(offset, filter); }, [load]);
 
   const filteredLeads = useMemo(() => {
     const query = search.trim().toLocaleLowerCase("ru-RU");
@@ -219,7 +219,7 @@ export function AdminPage() {
             <div className="admin-panel-heading"><div><span className="admin-eyebrow">LEAD MANAGEMENT</span><h2>Заявки клиентов</h2><p>Данные поступают из формы сайта и сохраняются в Neon CRM.</p></div><div className="admin-total-pill">{total} записей</div></div>
             <div className="admin-toolbar">
               <label className="admin-search"><Search size={17}/><input value={search} onChange={(event) => setSearch(event.target.value)} placeholder="Поиск по имени, компании, телефону…"/></label>
-              <label className="admin-filter"><Filter size={16}/><select value={filter} onChange={(event) => void changeFilter(event.target.value as FilterStatus)}>{statusOptions.map((item) => <option key={item} value={item}>{item === "all" ? "Все статусы" : statusLabels[item]}</option>)}</select></label>
+              <label className="admin-filter"><Filter size={16}/><select value={filter} onChange={(event) => changeFilter(event.target.value as FilterStatus)}>{statusOptions.map((item) => <option key={item} value={item}>{item === "all" ? "Все статусы" : statusLabels[item]}</option>)}</select></label>
             </div>
             <div className="admin-table-wrap">
               <table className="admin-table">
