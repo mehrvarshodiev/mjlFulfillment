@@ -186,9 +186,9 @@ export function AdminPage() {
         <nav className="admin-side-nav" aria-label="Административная навигация">
           <a className="is-active" href="#overview"><LayoutDashboard size={17}/> Обзор</a>
           <a href="#leads"><Users size={17}/> Заявки <span>{stats.new}</span></a>
-          <a className="is-muted" href="#leads"><Building2 size={17}/> Клиенты</a>
-          <a className="is-muted" href="#leads"><PackageCheck size={17}/> Операции</a>
-          <a className="is-muted" href="#leads"><Globe2 size={17}/> Сайт и контент</a>
+          <div className="is-muted" aria-disabled="true"><Building2 size={17}/> Клиенты <small>Скоро</small></div>
+          <div className="is-muted" aria-disabled="true"><PackageCheck size={17}/> Операции <small>Скоро</small></div>
+          <div className="is-muted" aria-disabled="true"><Globe2 size={17}/> Сайт и контент <small>Скоро</small></div>
         </nav>
         <div className="admin-sidebar-bottom">
           <div className="admin-sidebar-status"><i/> CRM подключена</div>
