@@ -109,11 +109,10 @@ export function AdminPage() {
     );
   }, [leads, search]);
 
-  async function changeFilter(next: FilterStatus) {
+  function changeFilter(next: FilterStatus) {
     setFilter(next);
     setOffset(0);
     setSelected(null);
-    await load(0, next);
   }
 
   async function changeStatus(lead: Lead, status: LeadStatus) {
@@ -239,7 +238,7 @@ export function AdminPage() {
                 </tbody>
               </table>
             </div>
-            <div className="admin-table-footer"><span>Показано {filteredLeads.length} из {total}</span><div><button type="button" disabled={offset === 0 || loading} onClick={() => { const next = Math.max(0, offset - pageSize); setOffset(next); void load(next, filter); }}><ChevronLeft size={17}/> Назад</button><button type="button" disabled={offset + pageSize >= total || loading} onClick={() => { const next = offset + pageSize; setOffset(next); void load(next, filter); }}>Далее <ChevronRight size={17}/></button></div></div>
+            <div className="admin-table-footer"><span>Показано {filteredLeads.length} из {total}</span><div><button type="button" disabled={offset === 0 || loading} onClick={() => setOffset((current) => Math.max(0, current - pageSize))}><ChevronLeft size={17}/> Назад</button><button type="button" disabled={offset + pageSize >= total || loading} onClick={() => setOffset((current) => current + pageSize)}>Далее <ChevronRight size={17}/></button></div></div>
           </section>
           <footer className="admin-footer"><span>© {new Date().getFullYear()} MJL Fulfillment · Internal workspace</span><span>Защищённое соединение <ShieldAlert size={13}/></span></footer>
         </div>
