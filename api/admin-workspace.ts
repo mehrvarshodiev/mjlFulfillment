@@ -54,6 +54,7 @@ async function ensureWorkspace(sql: Sql) {
     telegram VARCHAR(40) NOT NULL DEFAULT '', telegram_user_id TEXT, marketplaces JSONB NOT NULL DEFAULT '[]'::jsonb,
     fulfillment_model VARCHAR(3) NOT NULL DEFAULT 'FBO', created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(), updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
   )`;
+  await sql`ALTER TABLE mjl_customer_profiles ADD COLUMN IF NOT EXISTS telegram_user_id TEXT`;
   await sql`CREATE UNIQUE INDEX IF NOT EXISTS mjl_customer_profiles_telegram_user_id_unique
     ON mjl_customer_profiles (telegram_user_id) WHERE telegram_user_id IS NOT NULL`;
   await sql`CREATE TABLE IF NOT EXISTS mjl_shipments (
