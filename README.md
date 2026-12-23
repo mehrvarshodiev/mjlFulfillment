@@ -118,7 +118,7 @@ After adding or changing Vercel environment variables and completing the databas
 
 ## Web administration
 
-The protected web CRM workspace is available at `/admin` after signing in with the Telegram OIDC account used by the private CRM administrator. The server verifies the Better Auth session and matches the verified Telegram-derived account identifier to `TELEGRAM_CHAT_ID`; hiding the route in the browser is not the security boundary.
+The protected web CRM workspace is available at `/admin` after signing in with the Telegram OIDC account used by the private CRM administrator. The server verifies the Better Auth session and grants administrator access only to the verified Google account `mehrvarshodiev2406@gmail.com`, the Telegram OIDC username `@mehrvar_01`, or numeric Telegram account IDs explicitly listed in `MJL_ADMIN_TELEGRAM_IDS`; hiding the route in the browser is not the security boundary. `TELEGRAM_CHAT_ID` is only the CRM notification destination and is never used as an administrator identity.
 
 The admin API (`/api/admin`) provides:
 - Lead overview and status statistics.
@@ -133,7 +133,7 @@ For admin access, use the same Telegram account whose numeric user ID is configu
 
 ## Commercial workspace and operations
 
-The protected admin area is available at `/admin` and the operations workspace at `/admin/operations`. The same Telegram OIDC account must be allowlisted server-side. Configure `MJL_ADMIN_TELEGRAM_IDS` as a comma-separated list of numeric Telegram user IDs (or use the existing private `TELEGRAM_CHAT_ID` as the single-admin fallback). The API verifies the Better Auth session and the Telegram-derived account identity on every request; client-side route guards are not the security boundary.
+The protected admin area is available at `/admin` and the operations workspace at `/admin/operations`. Administrator access is granted to the verified Google email `mehrvarshodiev2406@gmail.com`, Telegram OIDC username `@mehrvar_01`, or additional numeric Telegram user IDs explicitly configured in `MJL_ADMIN_TELEGRAM_IDS`. The API verifies the Better Auth session and the Telegram-derived account identity on every request; client-side route guards are not the security boundary.
 
 Admin capabilities:
 - Lead CRM: view and filter leads, update status, inspect details and add internal notes; shared with the existing Telegram CRM.
