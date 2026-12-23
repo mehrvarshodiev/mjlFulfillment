@@ -246,7 +246,7 @@ export default async function handler(req: Request, res: Response) {
       const amount = Number(body.amount);
       const currency = text(body.currency, 3).toUpperCase() || "RUB";
       const dueDate = text(body.dueDate, 10);
-      if (!customerId || !description || !Number.isFinite(amount) || amount <= 0 || amount > 100000000000 || !/^[A-Z]{3}$/.test(currency) || (dueDate && !/^\d{4}-\d{2}-\d{2}$/.test(dueDate))) return fail(res, 400, "invalid_invoice");
+      if (!customerId || !description || !Number.isFinite(amount) || amount <= 0 || amount > 100000000000 || !["RUB","CNY","USD","EUR"].includes(currency) || (dueDate && !isCalendarDate(dueDate))) return fail(res, 400, "invalid_invoice");
       const customer = (await sql`SELECT user_id FROM mjl_customer_profiles WHERE user_id=${customerId} LIMIT 1`) as unknown as Array<Record<string, unknown>>;
       if (!customer[0]) return fail(res, 404, "customer_not_found");
       const inserted = (await sql`INSERT INTO mjl_invoices (customer_user_id, description, amount, currency, due_date)
