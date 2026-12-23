@@ -7,7 +7,7 @@ type Tab = "customers" | "shipments" | "invoices" | "content";
 type Customer = { user_id: string; contact_name: string; company_name: string; inn: string; phone: string; telegram: string; marketplaces: string[]; fulfillment_model: string };
 type Shipment = { id: string; customer_user_id: string; reference: string; title: string; marketplace: string; fulfillment_model: string; items_count: number; status: string; tracking_code: string; contact_name?: string; company_name?: string; phone?: string };
 type Invoice = { id: string; customer_user_id: string; invoice_number: string; description: string; amount: string; currency: string; status: string; due_date: string | null; contact_name?: string; company_name?: string };
-type ContentPage = { id: string; slug: string; title: string; description: string; body: string; seo_title: string; seo_description: string; published: boolean };
+type ContentPage = { id: string; slug: string; title: string; description: string; body: string; seo_title: string; seo_description: string; published: boolean; updated_at?: string };
 type Api = { ok?: boolean; code?: string; items?: unknown[]; total?: number; overview?: Record<string, { total?: number; new?: number; active?: number; paid?: string; sent?: number }>; shipment?: Shipment; invoice?: Invoice; page?: ContentPage };
 
 const tabs: { id: Tab; label: string; icon: typeof Users }[] = [
