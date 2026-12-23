@@ -162,7 +162,7 @@ export default async function handler(req: Request, res: Response) {
           sql`SELECT COUNT(*)::int AS total FROM mjl_customer_profiles`,
           sql`SELECT COUNT(*)::int AS total, COUNT(*) FILTER (WHERE status NOT IN ('delivered','cancelled'))::int AS active FROM mjl_shipments`,
           sql`SELECT COUNT(*)::int AS total, COUNT(*) FILTER (WHERE status='sent')::int AS sent,
-            COALESCE(SUM(amount) FILTER (WHERE status='paid'),0)::numeric(14,2)::text AS paid FROM mjl_invoices`,
+            COALESCE(SUM(amount) FILTER (WHERE status='paid' AND currency='RUB'),0)::numeric(14,2)::text AS paid FROM mjl_invoices`,
           sql`SELECT COUNT(*)::int AS total FROM mjl_content_pages`
         ]) as unknown as [Record<string, unknown>[], Record<string, unknown>[], Record<string, unknown>[], Record<string, unknown>[], Record<string, unknown>[]];
         return res.status(200).json({ ok: true, overview: { leads: leads[0], customers: customers[0], shipments: shipments[0], invoices: invoices[0], content: revenue[0] } });
