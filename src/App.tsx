@@ -11,6 +11,7 @@ import { LoginPage } from "./pages/LoginPage";
 import { UserProfilePage } from "./pages/UserProfilePage";
 import { AdminPage } from "./pages/AdminPage";
 import { OperationsPage } from "./pages/OperationsPage";
+import { CmsPage } from "./pages/CmsPage";
 import { RequireAuth } from "./auth/RequireAuth";
 
 export default function App() {
@@ -22,6 +23,7 @@ export default function App() {
         <Route path="china" element={<ChinaSellersPage />} />
         <Route path="about" element={<AboutPage />} />
         <Route path="contacts" element={<ContactsPage />} />
+        <Route path="page/:slug" element={<CmsPage />} />
         <Route path="app" element={<AppPage />} />
         <Route path="login" element={<LoginPage />} />
         <Route element={<RequireAuth />}>
