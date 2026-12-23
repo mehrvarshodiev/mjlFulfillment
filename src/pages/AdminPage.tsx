@@ -98,7 +98,7 @@ export function AdminPage() {
     }
   }, [filter, offset]);
 
-  useEffect(() => { void load(offset, filter); }, [load]);
+  useEffect(() => { void load(offset, filter); }, [load, offset, filter]);
 
   const filteredLeads = useMemo(() => {
     const query = search.trim().toLocaleLowerCase("ru-RU");
