@@ -43,7 +43,7 @@ function bodyOf(value: unknown): Record<string, unknown> {
 function text(value: unknown, max = 500): string {
   return typeof value === "string" ? value.trim().replace(/\s+/g, " ").slice(0, max) : "";
 }
-function fail(res: Response, status: number, code: string) {
+function isCalendarDate(value: string): boolean {\n  if (!/^\\d{4}-\\d{2}-\\d{2}$/.test(value)) return false;\n  const parsed = new Date(`${value}T00:00:00.000Z`);\n  return !Number.isNaN(parsed.getTime()) && parsed.toISOString().slice(0, 10) === value;\n}\nfunction fail(res: Response, status: number, code: string) {
   return res.status(status).json({ ok: false, code });
 }
 
@@ -132,7 +132,7 @@ export default async function handler(req: Request, res: Response) {
     res.setHeader("Allow", "GET, POST");
     return fail(res, 405, "method_not_allowed");
   }
-  if (req.method === "POST" && !sameOrigin(req)) return fail(res, 403, "origin_not_allowed");
+  if (req.method === "POST" && !sameOrigin(req)) return fail(res, 403, "origin_not_allowed");\n  if (req.method === "POST" && Number(req.headers["content-length"] || 0) > 25000) return fail(res, 413, "payload_too_large");
 
   let session;
   try { session = await auth.api.getSession({ headers: headers(req) }); }
@@ -216,7 +216,7 @@ export default async function handler(req: Request, res: Response) {
       const model = body.fulfillmentModel === "FBS" ? "FBS" : body.fulfillmentModel === "FBO" ? "FBO" : null;
       const count = Number(body.itemsCount);
       const reference = text(body.reference, 50).toUpperCase();
-      if (!customerId || !title || !reference || !model || !Number.isInteger(count) || count < 0 || count > 10000000) return fail(res, 400, "invalid_shipment");
+      if (!customerId || !title || !/^[A-Z0-9][A-Z0-9-]{2,49}$/.test(reference) || !model || !["wildberries","ozon","both"].includes(marketplace) || !Number.isInteger(count) || count < 0 || count > 10000000) return fail(res, 400, "invalid_shipment");
       const customer = (await sql`SELECT user_id FROM mjl_customer_profiles WHERE user_id=${customerId} LIMIT 1`) as unknown as Array<Record<string, unknown>>;
       if (!customer[0]) return fail(res, 404, "customer_not_found");
       const inserted = (await sql`INSERT INTO mjl_shipments (customer_user_id, reference, title, marketplace, fulfillment_model, items_count, tracking_code, notes)
