@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState, type FormEvent } from "react";
-import { ArrowLeft, FileText, Globe2, LoaderCircle, PackageCheck, Plus, RefreshCw, Save, Users, Wallet } from "lucide-react";
+import { ArrowLeft, Globe2, LoaderCircle, PackageCheck, Plus, RefreshCw, Save, Users, Wallet } from "lucide-react";
 import { Link } from "react-router-dom";
 import "../styles/workspace.css";
 
@@ -34,7 +34,7 @@ export function OperationsPage() {
   const [content,setContent] = useState({ slug:"", title:"", description:"", body:"", seoTitle:"", seoDescription:"", published:false });
 
   const load = useCallback(async () => {
-    setLoading(true); setError(""); setSuccess("");
+    setLoading(true); setError("");
     try {
       const [current, customerResponse, summaryResponse] = await Promise.all([
         fetch(`/api/admin-workspace?resource=${tab}`,{credentials:"include",cache:"no-store"}),
