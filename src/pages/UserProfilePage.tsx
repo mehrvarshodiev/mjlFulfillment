@@ -243,6 +243,11 @@ export function UserProfilePage() {
   const userName = session?.user.name || session?.user.email?.split("@")[0] || "MJL";
   const userEmail = session?.user.email || "";
   const avatar = session?.user.image;
+  const telegramUsername = (session?.user as { telegramUsername?: string } | undefined)?.telegramUsername;
+  const isAdmin = (
+    session?.user.emailVerified === true &&
+    session.user.email?.trim().toLowerCase() === "mehrvarshodiev2406@gmail.com"
+  ) || telegramUsername?.trim().replace(/^@/, "").toLowerCase() === "mehrvar_01";
   const providerLabels: Record<string, string> = {
     email: t("auth.profile.linkedEmail"),
     credential: t("auth.profile.linkedEmail"),
@@ -423,6 +428,11 @@ export function UserProfilePage() {
               <span className="profile-panel-icon"><CircleUserRound size={19} /></span>
               <div><h2>{t("auth.profile.accountSettings")}</h2><p>{t("auth.profile.accountNote")}</p></div>
             </div>
+            {isAdmin && (
+              <Link to="/admin" className="profile-heading-cta profile-admin-entry">
+                <ShieldCheck size={16} /> Открыть панель администратора <ArrowUpRight size={16} />
+              </Link>
+            )}
             <div className="profile-linked-methods">
               <strong>{t("auth.profile.linkedMethods")}</strong>
               {linkedProviders.map((provider) => (
