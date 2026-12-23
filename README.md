@@ -111,6 +111,38 @@ After adding or changing Vercel environment variables and completing the databas
 - Yandex ID OAuth and email Magic Link sign-in are currently disabled and are not exposed as working login methods in the application.
 - The frontend route guard redirects visitors without a valid session to `/login`; the profile API independently validates the session before reading or writing customer data.
 - Profile fields include contact name, company, optional INN, phone, Telegram username, marketplaces and FBO/FBS model.
-- Requests and shipment history are currently a UI placeholder. A future CRM/shipment API can populate that section without changing authentication.
+- The client portal reads the authenticated customer’s own shipment and invoice records from `/api/customer-portal`; it never accepts a customer ID from the browser.
 - Account profile and sign-out controls appear in the desktop header and mobile navigation.
 - Login and profile labels are localized in RU, EN, ZH, KY, KK, UZ and TG.
+
+
+## Web administration
+
+The protected web CRM workspace is available at `/admin` after signing in with the Telegram OIDC account used by the private CRM administrator. The server verifies the Better Auth session and grants administrator access only to the verified Google account `mehrvarshodiev2406@gmail.com`, the Telegram OIDC username `@mehrvar_01`, or numeric Telegram account IDs explicitly listed in `MJL_ADMIN_TELEGRAM_IDS`; hiding the route in the browser is not the security boundary. `TELEGRAM_CHAT_ID` is only the CRM notification destination and is never used as an administrator identity.
+
+The admin API (`/api/admin`) provides:
+- Lead overview and status statistics.
+- Paginated lead list and status filtering.
+- Lead details, status updates and internal notes.
+- Same-origin checks for write operations and no-store responses.
+
+The web workspace shares the existing `mjl_leads` and `mjl_lead_events` tables with the Telegram CRM bot. Changes made in the website and Telegram are therefore reflected in the same lead records. No separate database or parallel CRM is created.
+
+For admin access, sign in with the verified Google account `mehrvarshodiev2406@gmail.com` or Telegram OIDC account `@mehrvar_01`. Additional Telegram administrators can be added by numeric account ID through `MJL_ADMIN_TELEGRAM_IDS`. The notification destination `TELEGRAM_CHAT_ID` is not an administrator allowlist.
+
+
+## Commercial workspace and operations
+
+The protected admin area is available at `/admin` and the operations workspace at `/admin/operations`. Administrator access is granted to the verified Google email `mehrvarshodiev2406@gmail.com`, Telegram OIDC username `@mehrvar_01`, or additional numeric Telegram user IDs explicitly configured in `MJL_ADMIN_TELEGRAM_IDS`. The API verifies the Better Auth session and the Telegram-derived account identity on every request; client-side route guards are not the security boundary.
+
+Admin capabilities:
+- Lead CRM: view and filter leads, update status, inspect details and add internal notes; shared with the existing Telegram CRM.
+- Customers: view registered customer profiles, companies, phone numbers, INN, marketplaces and FBO/FBS preferences.
+- Shipments: create shipment records, assign them to a customer, track references, item counts and tracking codes, and update operational statuses.
+- Invoices: create customer invoices with amount, currency and due date, then track draft/sent/paid/overdue/cancelled states.
+- CMS: create and edit text pages, SEO title/description and publication state. Published pages are available at `/page/:slug`.
+- Business overview: lead, customer, shipment and invoice summary metrics.
+
+The customer portal displays only the signed-in customer’s shipment and invoice records. Workspace data is stored in Neon tables `mjl_shipments`, `mjl_shipment_events`, `mjl_invoices`, `mjl_content_pages` and `mjl_workspace_events`; schema creation is idempotent. Admin writes are same-origin protected and logged in the workspace audit table.
+
+Telegram OIDC must be configured for administrator sign-in. If the Telegram Login/OIDC client credentials are not present in Vercel, the admin sign-in method remains unavailable until those server-only credentials and the exact callback URI are configured. Do not expose credentials through `VITE_*` variables.
