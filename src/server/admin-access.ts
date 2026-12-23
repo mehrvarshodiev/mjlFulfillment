@@ -14,11 +14,11 @@ export function isAdminIdentity(user: AdminIdentity): boolean {
   const username = user.telegramUsername?.trim().replace(/^@/, "").toLowerCase();
   if (username === ADMIN_TELEGRAM_USERNAME) return true;
 
-  const telegramId = /^telegram-(\\d+)@telegram\\.mjlfulfillment\\.invalid$/.exec(email || "")?.[1];
+  const telegramId = /^telegram-(\d+)@telegram\.mjlfulfillment\.invalid$/.exec(email || "")?.[1];
   const allowedIds = (process.env.MJL_ADMIN_TELEGRAM_IDS || "")
     .split(",")
     .map((id) => id.trim())
-    .filter((id) => /^\\d+$/.test(id));
+    .filter((id) => /^\d+$/.test(id));
 
   return Boolean(telegramId && allowedIds.includes(telegramId));
 }
