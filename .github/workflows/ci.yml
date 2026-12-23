@@ -1,4 +1,5 @@
 name: CI
+# Validate the complete commercial workspace on each feature branch update.
 
 on:
   pull_request:
