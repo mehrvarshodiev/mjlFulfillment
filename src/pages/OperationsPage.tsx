@@ -22,7 +22,8 @@ const invoiceStatus: Record<string,string> = { draft:"Черновик", sent:"�
 export function OperationsPage() {
   const [tab,setTab] = useState<Tab>(() => { const section = new URLSearchParams(window.location.search).get("section"); return section === "shipments" || section === "invoices" || section === "content" ? section : "customers"; });
   const [items,setItems] = useState<unknown[]>([]);
-  const [customers,setCustomers] = useState<Customer[]>([]);\n  const [summary,setSummary] = useState<Record<string,{total?:number;new?:number;active?:number;paid?:string;sent?:number}>>({});
+  const [customers,setCustomers] = useState<Customer[]>([]);
+  const [summary,setSummary] = useState<Record<string,{total?:number;new?:number;active?:number;paid?:string;sent?:number}>>({});
   const [loading,setLoading] = useState(true);
   const [busy,setBusy] = useState(false);
   const [error,setError] = useState("");
@@ -35,12 +36,15 @@ export function OperationsPage() {
   const load = useCallback(async () => {
     setLoading(true); setError(""); setSuccess("");
     try {
-      const [current, customerResponse] = await Promise.all([
+      const [current, customerResponse, summaryResponse] = await Promise.all([
         fetch(`/api/admin-workspace?resource=${tab}`,{credentials:"include",cache:"no-store"}),
-        tab === "customers" ? Promise.resolve(null) : fetch("/api/admin-workspace?resource=customers",{credentials:"include",cache:"no-store"})
+        tab === "customers" ? Promise.resolve(null) : fetch("/api/admin-workspace?resource=customers",{credentials:"include",cache:"no-store"}),
+        fetch("/api/admin-workspace?resource=overview",{credentials:"include",cache:"no-store"})
       ]);
       const result = await current.json() as Api;
+      const summaryResult = await summaryResponse.json() as Api;
       if (!current.ok || !result.ok) throw new Error(result.code || "load_failed");
+      if (summaryResponse.ok && summaryResult.ok && summaryResult.overview) setSummary(summaryResult.overview);
       setItems(result.items || []);
       if (customerResponse) {
         const customersResult = await customerResponse.json() as Api;
