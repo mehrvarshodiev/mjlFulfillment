@@ -12,6 +12,7 @@ on:
     branches:
       - main
       - feat/better-auth-user-profile
+      - "feat/**"
   workflow_dispatch:
 
 permissions:
