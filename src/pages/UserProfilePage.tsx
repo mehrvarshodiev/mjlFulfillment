@@ -3,6 +3,7 @@ import { ArrowUpRight, BadgeCheck, Building2, Check, ChevronRight, CircleUserRou
 import { useTranslation } from "react-i18next";
 import { Link, useNavigate } from "react-router-dom";
 import { authClient } from "../auth/auth-client";
+import "../styles/portal-records.css";
 
 type Marketplace = "wildberries" | "ozon";
 type FulfillmentModel = "FBO" | "FBS";
