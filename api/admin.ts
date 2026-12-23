@@ -1,5 +1,6 @@
 import type { IncomingMessage, ServerResponse } from "node:http";
 import { auth } from "../src/server/auth.js";
+import { isAdminIdentity } from "../src/server/admin-access.js";
 import {
   appendLeadNote,
   createDatabase,
@@ -86,12 +87,7 @@ export default async function handler(req: AdminRequest, res: AdminResponse) {
   }
   if (!session) return res.status(401).json({ ok: false, code: "authentication_required" });
 
-  // Telegram OIDC creates this synthetic email only after the signed ID token is verified.
-  // The same Telegram account is the private administrator identity used by the CRM webhook.
-  const adminTelegramIds = (process.env.MJL_ADMIN_TELEGRAM_IDS || process.env.TELEGRAM_CHAT_ID || "")
-    .split(",").map((id) => id.trim()).filter((id) => /^\d+$/.test(id));
-  const telegramAccountId = /^telegram-(\d+)@telegram\.mjlfulfillment\.invalid$/.exec(session.user.email || "")?.[1];
-  if (!telegramAccountId || !adminTelegramIds.includes(telegramAccountId)) {
+  if (!isAdminIdentity(session.user)) {
     return res.status(403).json({ ok: false, code: "admin_access_required" });
   }
 
