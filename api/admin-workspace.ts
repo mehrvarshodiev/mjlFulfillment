@@ -232,8 +232,7 @@ export default async function handler(req: Request, res: Response) {
       const id = text(body.id, 24);
       const status = text(body.status, 24) as ShipmentStatus;
       if (!/^\d+$/.test(id) || !shipmentStatuses.includes(status)) return fail(res, 400, "invalid_shipment_update");
-      const rows = await sql`UPDATE mjl_shipments SET status=${status}, tracking_code=${text(body.trackingCode,100)},
-        notes=${text(body.notes,1500)}, updated_at=NOW() WHERE id=${id}
+      const rows = await sql`UPDATE mjl_shipments SET status=${status}, tracking_code=${text(body.trackingCode,100)}, updated_at=NOW() WHERE id=${id}
         RETURNING id::text AS id, reference, status`;
       if (!rows[0]) return fail(res, 404, "shipment_not_found");
       await sql`INSERT INTO mjl_shipment_events (shipment_id, actor_id, event_type, message)
@@ -274,7 +273,7 @@ export default async function handler(req: Request, res: Response) {
       const title = text(body.title, 180);
       if (!slug || !title) return fail(res, 400, "invalid_content");
       const rows = await sql`INSERT INTO mjl_content_pages (slug,title,description,body,seo_title,seo_description,published,updated_by)
-        VALUES (${slug},${title},${text(body.description,500)},${text(body.body,20000)},${text(body.seoTitle,180)},${text(body.seoDescription,320)},${body.published===true},${actor})
+        VALUES (${slug},${title},${text(body.description,500)},${typeof body.body === "string" ? body.body.trim().slice(0, 20000) : ""},${text(body.seoTitle,180)},${text(body.seoDescription,320)},${body.published===true},${actor})
         ON CONFLICT (slug) DO UPDATE SET title=EXCLUDED.title,description=EXCLUDED.description,body=EXCLUDED.body,
         seo_title=EXCLUDED.seo_title,seo_description=EXCLUDED.seo_description,published=EXCLUDED.published,updated_by=EXCLUDED.updated_by,updated_at=NOW()
         RETURNING id::text AS id,slug,title,published`;
