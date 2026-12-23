@@ -10,6 +10,7 @@ import { ContactsPage } from "./pages/ContactsPage";
 import { LoginPage } from "./pages/LoginPage";
 import { UserProfilePage } from "./pages/UserProfilePage";
 import { AdminPage } from "./pages/AdminPage";
+import { OperationsPage } from "./pages/OperationsPage";
 import { RequireAuth } from "./auth/RequireAuth";
 
 export default function App() {
@@ -26,6 +27,7 @@ export default function App() {
         <Route element={<RequireAuth />}>
           <Route path="userprofile" element={<UserProfilePage />} />
           <Route path="admin" element={<AdminPage />} />
+          <Route path="admin/operations" element={<OperationsPage />} />
         </Route>
         <Route path="*" element={<Navigate to="/" replace />} />
       </Route>
