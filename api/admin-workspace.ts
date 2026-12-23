@@ -1,6 +1,7 @@
 import type { IncomingMessage, ServerResponse } from "node:http";
 import { neon } from "@neondatabase/serverless";
 import { auth } from "../src/server/auth.js";
+import { isAdminIdentity } from "../src/server/admin-access.js";
 import { createDatabase, ensureSchema } from "../telegram-crm.js";
 
 type Request = IncomingMessage & { body?: unknown };
@@ -145,10 +146,7 @@ export default async function handler(req: Request, res: Response) {
   catch { return fail(res, 503, "authentication_unavailable"); }
   if (!session) return fail(res, 401, "authentication_required");
 
-  const configuredIds = (process.env.MJL_ADMIN_TELEGRAM_IDS || process.env.TELEGRAM_CHAT_ID || "")
-    .split(",").map((id) => id.trim()).filter((id) => /^\d+$/.test(id));
-  const syntheticEmail = /^telegram-(\d+)@telegram\.mjlfulfillment\.invalid$/.exec(session.user.email || "");
-  if (!syntheticEmail || !configuredIds.includes(syntheticEmail[1] || "")) return fail(res, 403, "admin_access_required");
+  if (!isAdminIdentity(session.user)) return fail(res, 403, "admin_access_required");
 
   const databaseUrl = process.env.DATABASE_URL || process.env.POSTGRES_URL;
   if (!databaseUrl) return fail(res, 503, "database_unavailable");
