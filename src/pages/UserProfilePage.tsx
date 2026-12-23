@@ -95,6 +95,22 @@ export function UserProfilePage() {
   }, []);
 
   useEffect(() => {
+    let active = true;
+    fetch("/api/customer-portal", { credentials: "include", cache: "no-store" })
+      .then(async (response) => {
+        const result = await response.json() as { ok?: boolean; shipments?: PortalShipment[]; invoices?: PortalInvoice[] };
+        if (!response.ok || !result.ok) throw new Error("portal_load_failed");
+        if (active) {
+          setPortalShipments(Array.isArray(result.shipments) ? result.shipments : []);
+          setPortalInvoices(Array.isArray(result.invoices) ? result.invoices : []);
+        }
+      })
+      .catch(() => { if (active) setPortalError(true); })
+      .finally(() => { if (active) setPortalLoading(false); });
+    return () => { active = false; };
+  }, []);
+
+  useEffect(() => {
     const params = new URLSearchParams(window.location.search);
     const verification = params.get("telegramVerification");
     const username = (params.get("telegramUsername") || "").replace(/^@/, "").toLowerCase();
