@@ -1,6 +1,7 @@
 import type { IncomingMessage, ServerResponse } from "node:http";
 import { neon } from "@neondatabase/serverless";
 import { auth } from "../src/server/auth.js";
+import { createDatabase, ensureSchema } from "../telegram-crm.js";
 
 type Request = IncomingMessage & { body?: unknown };
 type Response = ServerResponse & { status: (code: number) => Response; json: (body: unknown) => void };
@@ -47,6 +48,14 @@ function fail(res: Response, status: number, code: string) {
 }
 
 async function ensureWorkspace(sql: Sql) {
+  await sql`CREATE TABLE IF NOT EXISTS mjl_customer_profiles (
+    user_id TEXT PRIMARY KEY, contact_name VARCHAR(160) NOT NULL DEFAULT '',
+    company_name VARCHAR(180) NOT NULL DEFAULT '', inn VARCHAR(12), phone VARCHAR(40) NOT NULL DEFAULT '',
+    telegram VARCHAR(40) NOT NULL DEFAULT '', telegram_user_id TEXT, marketplaces JSONB NOT NULL DEFAULT '[]'::jsonb,
+    fulfillment_model VARCHAR(3) NOT NULL DEFAULT 'FBO', created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(), updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+  )`;
+  await sql`CREATE UNIQUE INDEX IF NOT EXISTS mjl_customer_profiles_telegram_user_id_unique
+    ON mjl_customer_profiles (telegram_user_id) WHERE telegram_user_id IS NOT NULL`;
   await sql`CREATE TABLE IF NOT EXISTS mjl_shipments (
     id BIGSERIAL PRIMARY KEY,
     customer_user_id TEXT NOT NULL,
@@ -136,8 +145,9 @@ export default async function handler(req: Request, res: Response) {
 
   const databaseUrl = process.env.DATABASE_URL || process.env.POSTGRES_URL;
   if (!databaseUrl) return fail(res, 503, "database_unavailable");
-  const sql = neon(databaseUrl);
-  try { await ensureWorkspace(sql); } catch { return fail(res, 503, "database_unavailable"); }
+  let sql: Sql;
+  try { sql = createDatabase(); await ensureSchema(sql); await ensureWorkspace(sql); }
+  catch { return fail(res, 503, "database_unavailable"); }
 
   if (req.method === "GET") {
     const url = new URL(req.url || "/api/admin-workspace", "https://mjlfulfillment.vercel.app");
