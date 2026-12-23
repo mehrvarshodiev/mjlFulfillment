@@ -171,7 +171,7 @@ export function AdminPage() {
           <div className="admin-gate-icon"><ShieldAlert size={28}/></div>
           <span className="admin-eyebrow">MJL FULFILLMENT · SECURITY</span>
           <h1>Нет доступа к панели</h1>
-          <p>Эта учётная запись не назначена администратором. Войдите через привязанный Telegram-аккаунт администратора.</p>
+          <p>Эта учётная запись не назначена администратором. Войдите через подтверждённый Google-аккаунт администратора или Telegram @mehrvar_01.</p>
           <div className="admin-gate-actions"><button className="admin-button admin-button-primary" type="button" onClick={signOut}>Сменить аккаунт <ArrowUpRight size={16}/></button><Link className="admin-back-link" to="/">Вернуться на сайт</Link></div>
         </div>
       </main>
