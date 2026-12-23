@@ -43,7 +43,12 @@ function bodyOf(value: unknown): Record<string, unknown> {
 function text(value: unknown, max = 500): string {
   return typeof value === "string" ? value.trim().replace(/\s+/g, " ").slice(0, max) : "";
 }
-function isCalendarDate(value: string): boolean {\n  if (!/^\\d{4}-\\d{2}-\\d{2}$/.test(value)) return false;\n  const parsed = new Date(`${value}T00:00:00.000Z`);\n  return !Number.isNaN(parsed.getTime()) && parsed.toISOString().slice(0, 10) === value;\n}\nfunction fail(res: Response, status: number, code: string) {
+function isCalendarDate(value: string): boolean {
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(value)) return false;
+  const parsed = new Date(`${value}T00:00:00.000Z`);
+  return !Number.isNaN(parsed.getTime()) && parsed.toISOString().slice(0, 10) === value;
+}
+function fail(res: Response, status: number, code: string) {
   return res.status(status).json({ ok: false, code });
 }
 
@@ -132,7 +137,8 @@ export default async function handler(req: Request, res: Response) {
     res.setHeader("Allow", "GET, POST");
     return fail(res, 405, "method_not_allowed");
   }
-  if (req.method === "POST" && !sameOrigin(req)) return fail(res, 403, "origin_not_allowed");\n  if (req.method === "POST" && Number(req.headers["content-length"] || 0) > 25000) return fail(res, 413, "payload_too_large");
+  if (req.method === "POST" && !sameOrigin(req)) return fail(res, 403, "origin_not_allowed");
+  if (req.method === "POST" && Number(req.headers["content-length"] || 0) > 25000) return fail(res, 413, "payload_too_large");
 
   let session;
   try { session = await auth.api.getSession({ headers: headers(req) }); }
