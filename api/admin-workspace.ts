@@ -164,7 +164,7 @@ export default async function handler(req: Request, res: Response) {
           sql`SELECT COUNT(*)::int AS total, COUNT(*) FILTER (WHERE status='sent')::int AS sent,
             COALESCE(SUM(amount) FILTER (WHERE status='paid'),0)::numeric(14,2)::text AS paid FROM mjl_invoices`,
           sql`SELECT COUNT(*)::int AS total FROM mjl_content_pages`
-        ]);
+        ]) as unknown as [Record<string, unknown>[], Record<string, unknown>[], Record<string, unknown>[], Record<string, unknown>[], Record<string, unknown>[]];
         return res.status(200).json({ ok: true, overview: { leads: leads[0], customers: customers[0], shipments: shipments[0], invoices: invoices[0], content: revenue[0] } });
       }
       if (resource === "customers") {
@@ -172,7 +172,7 @@ export default async function handler(req: Request, res: Response) {
           sql`SELECT user_id, contact_name, company_name, inn, phone, telegram, marketplaces, fulfillment_model, updated_at
             FROM mjl_customer_profiles ORDER BY updated_at DESC LIMIT ${limit} OFFSET ${offset}`,
           sql`SELECT COUNT(*)::int AS total FROM mjl_customer_profiles`
-        ]);
+        ]) as unknown as [Record<string, unknown>[], Array<{ total?: number | string }>];
         return res.status(200).json({ ok: true, items, total: Number(count[0]?.total || 0), offset });
       }
       if (resource === "shipments") {
@@ -181,7 +181,7 @@ export default async function handler(req: Request, res: Response) {
             LEFT JOIN mjl_customer_profiles p ON p.user_id=s.customer_user_id
             ORDER BY s.created_at DESC LIMIT ${limit} OFFSET ${offset}`,
           sql`SELECT COUNT(*)::int AS total FROM mjl_shipments`
-        ]);
+        ]) as unknown as [Record<string, unknown>[], Array<{ total?: number | string }>];
         return res.status(200).json({ ok: true, items, total: Number(count[0]?.total || 0), offset });
       }
       if (resource === "invoices") {
@@ -190,7 +190,7 @@ export default async function handler(req: Request, res: Response) {
             LEFT JOIN mjl_customer_profiles p ON p.user_id=i.customer_user_id
             ORDER BY i.created_at DESC LIMIT ${limit} OFFSET ${offset}`,
           sql`SELECT COUNT(*)::int AS total FROM mjl_invoices`
-        ]);
+        ]) as unknown as [Record<string, unknown>[], Array<{ total?: number | string }>];
         return res.status(200).json({ ok: true, items, total: Number(count[0]?.total || 0), offset });
       }
       if (resource === "content") {
@@ -198,7 +198,7 @@ export default async function handler(req: Request, res: Response) {
           sql`SELECT id::text AS id, slug, title, description, body, seo_title, seo_description, published, updated_at
             FROM mjl_content_pages ORDER BY updated_at DESC LIMIT ${limit} OFFSET ${offset}`,
           sql`SELECT COUNT(*)::int AS total FROM mjl_content_pages`
-        ]);
+        ]) as unknown as [Record<string, unknown>[], Array<{ total?: number | string }>];
         return res.status(200).json({ ok: true, items, total: Number(count[0]?.total || 0), offset });
       }
       return fail(res, 400, "invalid_resource");
@@ -217,11 +217,11 @@ export default async function handler(req: Request, res: Response) {
       const count = Number(body.itemsCount);
       const reference = text(body.reference, 50).toUpperCase();
       if (!customerId || !title || !reference || !model || !Number.isInteger(count) || count < 0 || count > 10000000) return fail(res, 400, "invalid_shipment");
-      const customer = await sql`SELECT user_id FROM mjl_customer_profiles WHERE user_id=${customerId} LIMIT 1`;
+      const customer = (await sql`SELECT user_id FROM mjl_customer_profiles WHERE user_id=${customerId} LIMIT 1`) as unknown as Array<Record<string, unknown>>;
       if (!customer[0]) return fail(res, 404, "customer_not_found");
-      const inserted = await sql`INSERT INTO mjl_shipments (customer_user_id, reference, title, marketplace, fulfillment_model, items_count, tracking_code, notes)
+      const inserted = (await sql`INSERT INTO mjl_shipments (customer_user_id, reference, title, marketplace, fulfillment_model, items_count, tracking_code, notes)
         VALUES (${customerId}, ${reference}, ${title}, ${marketplace}, ${model}, ${count}, ${text(body.trackingCode, 100)}, ${text(body.notes, 1500)})
-        RETURNING id::text AS id, reference`;
+        RETURNING id::text AS id, reference`) as unknown as Array<{ id?: string }>;
       const id = String(inserted[0]?.id || "");
       await sql`INSERT INTO mjl_shipment_events (shipment_id, actor_id, event_type, message)
         VALUES (${id}, ${actor}, 'created', 'Отправление создано')`;
@@ -232,8 +232,8 @@ export default async function handler(req: Request, res: Response) {
       const id = text(body.id, 24);
       const status = text(body.status, 24) as ShipmentStatus;
       if (!/^\d+$/.test(id) || !shipmentStatuses.includes(status)) return fail(res, 400, "invalid_shipment_update");
-      const rows = await sql`UPDATE mjl_shipments SET status=${status}, tracking_code=${text(body.trackingCode,100)}, updated_at=NOW() WHERE id=${id}
-        RETURNING id::text AS id, reference, status`;
+      const rows = (await sql`UPDATE mjl_shipments SET status=${status}, tracking_code=${text(body.trackingCode,100)}, updated_at=NOW() WHERE id=${id}
+        RETURNING id::text AS id, reference, status`) as unknown as Array<Record<string, unknown>>;
       if (!rows[0]) return fail(res, 404, "shipment_not_found");
       await sql`INSERT INTO mjl_shipment_events (shipment_id, actor_id, event_type, message)
         VALUES (${id}, ${actor}, 'status_changed', ${status})`;
@@ -249,9 +249,9 @@ export default async function handler(req: Request, res: Response) {
       if (!customerId || !description || !Number.isFinite(amount) || amount <= 0 || amount > 100000000000 || !/^[A-Z]{3}$/.test(currency) || (dueDate && !/^\d{4}-\d{2}-\d{2}$/.test(dueDate))) return fail(res, 400, "invalid_invoice");
       const customer = await sql`SELECT user_id FROM mjl_customer_profiles WHERE user_id=${customerId} LIMIT 1`;
       if (!customer[0]) return fail(res, 404, "customer_not_found");
-      const inserted = await sql`INSERT INTO mjl_invoices (customer_user_id, description, amount, currency, due_date)
+      const inserted = (await sql`INSERT INTO mjl_invoices (customer_user_id, description, amount, currency, due_date)
         VALUES (${customerId}, ${description}, ${amount.toFixed(2)}, ${currency}, ${dueDate || null})
-        RETURNING id::text AS id`;
+        RETURNING id::text AS id`) as unknown as Array<{ id?: string }>;
       const id = String(inserted[0]?.id || "");
       const invoiceNumber = `MJL-${new Date().getFullYear()}-${id.padStart(6,"0")}`;
       await sql`UPDATE mjl_invoices SET invoice_number=${invoiceNumber} WHERE id=${id}`;
@@ -262,8 +262,8 @@ export default async function handler(req: Request, res: Response) {
       const id = text(body.id, 24);
       const status = text(body.status, 24) as InvoiceStatus;
       if (!/^\d+$/.test(id) || !invoiceStatuses.includes(status)) return fail(res, 400, "invalid_invoice_update");
-      const rows = await sql`UPDATE mjl_invoices SET status=${status}, paid_at=CASE WHEN ${status}='paid' THEN COALESCE(paid_at,NOW()) ELSE paid_at END,
-        updated_at=NOW() WHERE id=${id} RETURNING id::text AS id, invoice_number, status`;
+      const rows = (await sql`UPDATE mjl_invoices SET status=${status}, paid_at=CASE WHEN ${status}='paid' THEN COALESCE(paid_at,NOW()) ELSE paid_at END,
+        updated_at=NOW() WHERE id=${id} RETURNING id::text AS id, invoice_number, status`) as unknown as Array<Record<string, unknown>>;
       if (!rows[0]) return fail(res, 404, "invoice_not_found");
       await audit(sql, actor, "invoice", id, "status_changed", { status });
       return res.status(200).json({ ok: true, invoice: rows[0] });
@@ -272,11 +272,11 @@ export default async function handler(req: Request, res: Response) {
       const slug = text(body.slug, 80).toLowerCase().replace(/[^a-z0-9-]/g, "-").replace(/-+/g, "-").replace(/^-|-$/g, "");
       const title = text(body.title, 180);
       if (!slug || !title) return fail(res, 400, "invalid_content");
-      const rows = await sql`INSERT INTO mjl_content_pages (slug,title,description,body,seo_title,seo_description,published,updated_by)
+      const rows = (await sql`INSERT INTO mjl_content_pages (slug,title,description,body,seo_title,seo_description,published,updated_by)
         VALUES (${slug},${title},${text(body.description,500)},${typeof body.body === "string" ? body.body.trim().slice(0, 20000) : ""},${text(body.seoTitle,180)},${text(body.seoDescription,320)},${body.published===true},${actor})
         ON CONFLICT (slug) DO UPDATE SET title=EXCLUDED.title,description=EXCLUDED.description,body=EXCLUDED.body,
         seo_title=EXCLUDED.seo_title,seo_description=EXCLUDED.seo_description,published=EXCLUDED.published,updated_by=EXCLUDED.updated_by,updated_at=NOW()
-        RETURNING id::text AS id,slug,title,published`;
+        RETURNING id::text AS id,slug,title,published`) as unknown as Array<Record<string, unknown>>;
       await audit(sql, actor, "content", String(rows[0]?.id || ""), "saved", { slug, published: body.published===true });
       return res.status(200).json({ ok: true, page: rows[0] });
     }
