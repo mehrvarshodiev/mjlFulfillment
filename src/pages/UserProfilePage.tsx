@@ -6,6 +6,8 @@ import { authClient } from "../auth/auth-client";
 
 type Marketplace = "wildberries" | "ozon";
 type FulfillmentModel = "FBO" | "FBS";
+type PortalShipment = { id: string; reference: string; title: string; marketplace: string; fulfillment_model: string; items_count: number; status: string; tracking_code: string; created_at: string };
+type PortalInvoice = { id: string; invoice_number: string; description: string; amount: string; currency: string; status: string; due_date: string | null; created_at: string };
 type CustomerProfile = {
   contactName: string;
   companyName: string;
@@ -54,7 +56,7 @@ export function UserProfilePage() {
   const { t } = useTranslation();
   const navigate = useNavigate();
   const { data: session } = authClient.useSession();
-  const [profile, setProfile] = useState<CustomerProfile>(emptyProfile);
+  const [profile, setProfile] = useState<CustomerProfile>(emptyProfile);\n  const [portalShipments, setPortalShipments] = useState<PortalShipment[]>([]);\n  const [portalInvoices, setPortalInvoices] = useState<PortalInvoice[]>([]);\n  const [portalLoading, setPortalLoading] = useState(true);\n  const [portalError, setPortalError] = useState(false);
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
   const [signingOut, setSigningOut] = useState(false);
@@ -365,21 +367,31 @@ export function UserProfilePage() {
               <span className="profile-panel-icon"><PackageCheck size={19} /></span>
               <div><h2>{t("auth.profile.shipments")}</h2><p>{t("auth.profile.shipmentsDescription")}</p></div>
             </div>
-            <div className="profile-shipment-empty">
-              <span className="profile-shipment-illustration"><Truck size={25} /></span>
-              <h3>{t("auth.profile.emptyHistory")}</h3>
-              <p>{t("auth.profile.emptyHistoryHint")}</p>
-              <Link to="/services#calculator" className="profile-empty-cta">{t("auth.profile.createQuote")}<ChevronRight size={16} /></Link>
-            </div>
-            <div className="profile-history-placeholder">
-              <strong>{t("auth.profile.history")}</strong>
-              <span>{t("auth.profile.stages")}</span>
-              <div className="profile-stage-list">
-                <span><i>01</i>{t("auth.profile.receiving")}</span>
-                <span><i>02</i>{t("auth.profile.labeling")}</span>
-                <span><i>03</i>{t("auth.profile.packing")}</span>
-                <span><i>04</i>{t("auth.profile.dispatch")}</span>
+            {portalLoading ? (
+              <div className="profile-shipment-empty"><span className="auth-spinner" /><p>{t("auth.profile.loading")}</p></div>
+            ) : portalError ? (
+              <div className="profile-shipment-empty"><h3>Не удалось загрузить историю</h3><p>Обновите страницу или попробуйте позже.</p></div>
+            ) : portalShipments.length === 0 ? (
+              <div className="profile-shipment-empty">
+                <span className="profile-shipment-illustration"><Truck size={25} /></span>
+                <h3>{t("auth.profile.emptyHistory")}</h3>
+                <p>{t("auth.profile.emptyHistoryHint")}</p>
+                <Link to="/services#calculator" className="profile-empty-cta">{t("auth.profile.createQuote")}<ChevronRight size={16} /></Link>
               </div>
+            ) : (
+              <div className="portal-record-list">
+                {portalShipments.map((item) => <article className="portal-record" key={item.id}>
+                  <div><strong>{item.reference}</strong><span>{item.title}</span><small>{item.marketplace} · {item.fulfillment_model} · {item.items_count} ед.</small></div>
+                  <div className="portal-record-meta"><b>{({created:"Создано",received:"Принято",processing:"В обработке",ready:"Готово",dispatched:"Отправлено",delivered:"Доставлено",cancelled:"Отменено"} as Record<string,string>)[item.status] || item.status}</b>{item.tracking_code && <small>Трек: {item.tracking_code}</small>}</div>
+                </article>)}
+              </div>
+            )}
+            <div className="portal-invoices">
+              <h3>Счета и оплаты</h3>
+              {portalInvoices.length === 0 ? <p>Выставленных счетов пока нет.</p> : portalInvoices.map((item) => <article className="portal-record" key={item.id}>
+                <div><strong>{item.invoice_number || "Счёт"}</strong><span>{item.description}</span><small>{item.due_date ? `Оплатить до: ${item.due_date}` : "Без срока оплаты"}</small></div>
+                <div className="portal-record-meta"><b>{Number(item.amount).toLocaleString("ru-RU")} {item.currency}</b><small>{({draft:"Черновик",sent:"Выставлен",paid:"Оплачен",overdue:"Просрочен",cancelled:"Отменён"} as Record<string,string>)[item.status] || item.status}</small></div>
+              </article>)}
             </div>
           </section>
         </div>
