@@ -57,7 +57,11 @@ export function UserProfilePage() {
   const { t } = useTranslation();
   const navigate = useNavigate();
   const { data: session } = authClient.useSession();
-  const [profile, setProfile] = useState<CustomerProfile>(emptyProfile);\n  const [portalShipments, setPortalShipments] = useState<PortalShipment[]>([]);\n  const [portalInvoices, setPortalInvoices] = useState<PortalInvoice[]>([]);\n  const [portalLoading, setPortalLoading] = useState(true);\n  const [portalError, setPortalError] = useState(false);
+  const [profile, setProfile] = useState<CustomerProfile>(emptyProfile);
+  const [portalShipments, setPortalShipments] = useState<PortalShipment[]>([]);
+  const [portalInvoices, setPortalInvoices] = useState<PortalInvoice[]>([]);
+  const [portalLoading, setPortalLoading] = useState(true);
+  const [portalError, setPortalError] = useState(false);
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
   const [signingOut, setSigningOut] = useState(false);
