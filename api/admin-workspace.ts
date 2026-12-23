@@ -287,7 +287,7 @@ export default async function handler(req: Request, res: Response) {
       return res.status(200).json({ ok: true, page: rows[0] });
     }
     return fail(res, 400, "invalid_action");
-  } catch (error) {
+  } catch {
     // Do not leak database details to the browser.
     return fail(res, 503, "database_unavailable");
   }
