@@ -128,7 +128,7 @@ The admin API (`/api/admin`) provides:
 
 The web workspace shares the existing `mjl_leads` and `mjl_lead_events` tables with the Telegram CRM bot. Changes made in the website and Telegram are therefore reflected in the same lead records. No separate database or parallel CRM is created.
 
-For admin access, use the same Telegram account whose numeric user ID is configured as `TELEGRAM_CHAT_ID`, and ensure Telegram OIDC sign-in is configured as described above. If the account does not match the private CRM administrator, the API returns `403 admin_access_required`.
+For admin access, sign in with the verified Google account `mehrvarshodiev2406@gmail.com` or Telegram OIDC account `@mehrvar_01`. Additional Telegram administrators can be added by numeric account ID through `MJL_ADMIN_TELEGRAM_IDS`. The notification destination `TELEGRAM_CHAT_ID` is not an administrator allowlist.
 
 
 ## Commercial workspace and operations
