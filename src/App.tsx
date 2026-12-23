@@ -28,10 +28,12 @@ export default function App() {
         <Route path="login" element={<LoginPage />} />
         <Route element={<RequireAuth />}>
           <Route path="userprofile" element={<UserProfilePage />} />
-          <Route path="admin" element={<AdminPage />} />
-          <Route path="admin/operations" element={<OperationsPage />} />
         </Route>
         <Route path="*" element={<Navigate to="/" replace />} />
+      </Route>
+      <Route element={<RequireAuth />}>
+        <Route path="admin" element={<AdminPage />} />
+        <Route path="admin/operations" element={<OperationsPage />} />
       </Route>
     </Routes>
   );
