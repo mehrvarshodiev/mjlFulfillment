@@ -22,7 +22,7 @@ const invoiceStatus: Record<string,string> = { draft:"Черновик", sent:"�
 export function OperationsPage() {
   const [tab,setTab] = useState<Tab>(() => { const section = new URLSearchParams(window.location.search).get("section"); return section === "shipments" || section === "invoices" || section === "content" ? section : "customers"; });
   const [items,setItems] = useState<unknown[]>([]);
-  const [customers,setCustomers] = useState<Customer[]>([]);
+  const [customers,setCustomers] = useState<Customer[]>([]);\n  const [summary,setSummary] = useState<Record<string,{total?:number;new?:number;active?:number;paid?:string;sent?:number}>>({});
   const [loading,setLoading] = useState(true);
   const [busy,setBusy] = useState(false);
   const [error,setError] = useState("");
@@ -83,7 +83,7 @@ export function OperationsPage() {
 
   return <main className="ops-page">
     <header className="ops-header"><Link to="/admin" className="ops-back"><ArrowLeft size={16}/> CRM и заявки</Link><div><span className="ops-kicker">MJL FULFILLMENT / OPERATIONS</span><h1>Управление бизнесом</h1><p>Клиенты, отправления, счета и контент сайта в едином рабочем пространстве.</p></div><button className="ops-refresh" type="button" onClick={()=>void load()} disabled={loading}><RefreshCw size={16}/> Обновить</button></header>
-    <nav className="ops-tabs" aria-label="Разделы управления">{tabs.map(({id,label,icon:Icon})=><button type="button" key={id} className={tab===id?"is-active":""} onClick={()=>{setTab(id);setShowForm(false);}}><Icon size={17}/>{label}</button>)}</nav>
+    <section className="ops-kpi-grid" aria-label="Сводка бизнеса"><article><span>Новые заявки</span><strong>{summary.leads?.new ?? "—"}</strong><small>Всего: {summary.leads?.total ?? "—"}</small></article><article><span>Клиенты</span><strong>{summary.customers?.total ?? "—"}</strong><small>Профили в системе</small></article><article><span>Активные отправления</span><strong>{summary.shipments?.active ?? "—"}</strong><small>Всего: {summary.shipments?.total ?? "—"}</small></article><article><span>Оплачено</span><strong>{summary.invoices?.paid ? Number(summary.invoices.paid).toLocaleString("ru-RU") : "0"} ₽</strong><small>Счетов: {summary.invoices?.total ?? "—"}</small></article></section>\n    <nav className="ops-tabs" aria-label="Разделы управления">{tabs.map(({id,label,icon:Icon})=><button type="button" key={id} className={tab===id?"is-active":""} onClick={()=>{setTab(id);setShowForm(false);}}><Icon size={17}/>{label}</button>)}</nav>
     <section className="ops-panel">
       <div className="ops-panel-heading"><div><span className="ops-kicker">WORKSPACE</span><h2>{tabs.find(x=>x.id===tab)?.label}</h2><p>{tab==="customers"?"Клиентские профили, контактные данные и модели работы.":tab==="shipments"?"Создание отправлений и контроль движения товара.":tab==="invoices"?"Выставление счетов и контроль оплат.":"Редактирование SEO-метаданных и текстового содержимого страниц."}</p></div>{tab!=="customers"&&<button className="ops-primary" type="button" onClick={()=>setShowForm(v=>!v)}><Plus size={16}/>{showForm?"Закрыть":"Добавить"}</button>}</div>
       {error&&<div className="ops-alert" role="alert">{error}</div>}{success&&<div className="ops-success" role="status">{success}</div>}
