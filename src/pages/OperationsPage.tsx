@@ -20,7 +20,7 @@ const shipmentStatus: Record<string,string> = { created:"Создано", receiv
 const invoiceStatus: Record<string,string> = { draft:"Черновик", sent:"Выставлен", paid:"Оплачен", overdue:"Просрочен", cancelled:"Отменён" };
 
 export function OperationsPage() {
-  const [tab,setTab] = useState<Tab>("customers");
+  const [tab,setTab] = useState<Tab>(() => { const section = new URLSearchParams(window.location.search).get("section"); return section === "shipments" || section === "invoices" || section === "content" ? section : "customers"; });
   const [items,setItems] = useState<unknown[]>([]);
   const [customers,setCustomers] = useState<Customer[]>([]);
   const [loading,setLoading] = useState(true);
