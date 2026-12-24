@@ -84,7 +84,7 @@ export function SiteContentPage() {
       });
       const result = await response.json() as ApiResult;
       if (!response.ok || !result.ok) throw new Error(result.code || "save_failed");
-      setPublished(nextPublished);
+      setPublished(result.record?.published === true || nextPublished);
       if (nextPublished) {
         i18n.addResourceBundle(locale, "translation", { [pageKey]: content }, true, true);
       }
