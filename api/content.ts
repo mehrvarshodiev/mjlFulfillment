@@ -19,7 +19,7 @@ export default async function handler(req: Request, res: Response) {
     if (!databaseUrl) return res.status(200).json({ ok: true, pages: {} });
     try {
       const sql = neon(databaseUrl);
-      const rows = await sql`SELECT page_key, content FROM mjl_site_content WHERE locale=${locale} AND published=TRUE`;
+      const rows = await sql`SELECT page_key, published_content AS content FROM mjl_site_content WHERE locale=${locale} AND published=TRUE`;
       const pages: Record<string, unknown> = {};
       for (const row of rows) {
         if (typeof row.page_key === "string" && row.content && typeof row.content === "object" && !Array.isArray(row.content)) pages[row.page_key] = row.content;
