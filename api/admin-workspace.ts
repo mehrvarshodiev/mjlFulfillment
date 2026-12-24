@@ -208,8 +208,8 @@ export default async function handler(req: Request, res: Response) {
         const locale = url.searchParams.get("locale") || "ru";
         const pageKey = url.searchParams.get("pageKey") || "";
         if (!["ru","en","zh","ky","kk","uz","tg"].includes(locale) || !["home","services","china","about","contacts","appInstall"].includes(pageKey)) return fail(res, 400, "invalid_content_target");
-        const rows = await sql`SELECT page_key, locale, content, published, updated_at
-          FROM mjl_site_content WHERE locale=${locale} AND page_key=${pageKey} LIMIT 1`;
+        const rows = (await sql`SELECT page_key, locale, content, published, updated_at
+          FROM mjl_site_content WHERE locale=${locale} AND page_key=${pageKey} LIMIT 1`) as unknown as Array<Record<string, unknown>>;
         return res.status(200).json({ ok: true, record: rows[0] || null });
       }
       if (resource === "content") {
@@ -297,13 +297,13 @@ export default async function handler(req: Request, res: Response) {
       let serialized = "";
       try { serialized = JSON.stringify(content); } catch { return fail(res, 400, "invalid_content"); }
       if (serialized.length > 20000) return fail(res, 413, "content_too_large");
-      const rows = await sql`INSERT INTO mjl_site_content (page_key, locale, content, published_content, published, updated_by)
+      const rows = (await sql`INSERT INTO mjl_site_content (page_key, locale, content, published_content, published, updated_by)
         VALUES (${pageKey}, ${locale}, ${serialized}::jsonb, CASE WHEN ${published} THEN ${serialized}::jsonb ELSE NULL END, ${published}, ${actor})
         ON CONFLICT (page_key, locale) DO UPDATE SET content=EXCLUDED.content,
           published_content=CASE WHEN ${published} THEN EXCLUDED.content ELSE mjl_site_content.published_content END,
           published=CASE WHEN ${published} THEN TRUE ELSE mjl_site_content.published END,
           updated_by=EXCLUDED.updated_by, updated_at=NOW()
-        RETURNING page_key, locale, content, published, updated_at`;
+        RETURNING page_key, locale, content, published, updated_at`) as unknown as Array<Record<string, unknown>>;
       await audit(sql, actor, "site_content", pageKey + ":" + locale, published ? "published" : "draft_saved", { pageKey, locale });
       return res.status(200).json({ ok: true, record: rows[0] });
     }
