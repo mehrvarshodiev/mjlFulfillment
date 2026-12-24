@@ -332,6 +332,45 @@ async function handleCallback(
 
 export default async function handler(req: ApiRequest, res: ApiResponse) {
   res.setHeader("Cache-Control", "no-store");
+  const route = new URL(req.url || "/api/telegram-webhook", "https://mjlfulfillment.vercel.app");
+  if (route.searchParams.get("__setup") === "1") {
+    if (req.method !== "GET") {
+      res.setHeader("Allow", "GET");
+      return res.status(405).json({ ok: false });
+    }
+    const setupKey = process.env.TELEGRAM_SETUP_KEY;
+    const webhookSecret = process.env.TELEGRAM_WEBHOOK_SECRET;
+    const suppliedKey = route.searchParams.get("key") ?? "";
+    if (!setupKey || !webhookSecret) {
+      return res.status(503).json({ ok: false, code: "setup_not_configured" });
+    }
+    if (suppliedKey.length !== setupKey.length || suppliedKey !== setupKey) {
+      return res.status(404).json({ ok: false });
+    }
+    try {
+      const sql = createDatabase();
+      await ensureSchema(sql);
+      const baseUrl = process.env.VERCEL_PROJECT_PRODUCTION_URL || "mjlfulfillment.vercel.app";
+      await telegramCall("setWebhook", {
+        url: `https://${baseUrl}/api/telegram-webhook`,
+        secret_token: webhookSecret,
+        allowed_updates: ["message", "callback_query"],
+        max_connections: 10
+      });
+      await telegramCall("setMyCommands", {
+        commands: [
+          { command: "start", description: "Открыть главное меню CRM" },
+          { command: "leads", description: "Посмотреть все заявки" },
+          { command: "new", description: "Посмотреть новые заявки" },
+          { command: "status", description: "Статистика заявок" },
+          { command: "help", description: "Справка по боту" }
+        ]
+      });
+      return res.status(200).json({ ok: true, database: "ready", webhook: "configured" });
+    } catch {
+      return res.status(502).json({ ok: false, code: "setup_failed" });
+    }
+  }
   if (req.method !== "POST") {
     res.setHeader("Allow", "POST");
     return res.status(405).json({ ok: false });
