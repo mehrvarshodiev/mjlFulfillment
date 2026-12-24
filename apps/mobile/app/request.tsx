@@ -2,7 +2,7 @@ import { Pressable, StyleSheet, Text, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { useRouter } from "expo-router";
 import { SiteWebView } from "../src/site-webview";
-import { useAppLanguage } from "../src/i18n";
+import { useAppLanguage } from "../src/use-app-language";
 import { colors } from "../src/theme";
 
 export default function RequestScreen() {
