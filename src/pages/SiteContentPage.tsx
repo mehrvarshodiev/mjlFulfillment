@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 import { ArrowUpRight, CheckCircle2, Globe2, Save } from "lucide-react";
 import { Link } from "react-router-dom";
 import i18n, { supportedLanguages } from "../i18n";
@@ -47,10 +47,10 @@ export function SiteContentPage() {
   const [jsonError, setJsonError] = useState("");
   const selectedPage = useMemo(() => pageOptions.find((page) => page.id === pageKey)!, [pageKey]);
 
-  const load = async () => {
+  const load = useCallback(async () => {
     setLoading(true); setError(""); setSuccess(""); setJsonError("");
     try {
-      const response = await fetch(`/api/admin-site-content?locale=${locale}&pageKey=${pageKey}`, { credentials: "include", cache: "no-store" });
+      const response = await fetch(`/api/admin-workspace?resource=site-content&locale=${locale}&pageKey=${pageKey}`, { credentials: "include", cache: "no-store" });
       const result = await response.json() as ApiResult;
       if (!response.ok || !result.ok) throw new Error(result.code || "load_failed");
       const content = result.record?.content ?? defaults[locale][pageKey];
@@ -61,9 +61,9 @@ export function SiteContentPage() {
       setSource(JSON.stringify(defaults[locale][pageKey] ?? {}, null, 2));
       setPublished(false);
     } finally { setLoading(false); }
-  };
+  }, [locale, pageKey]);
 
-  useEffect(() => { void load(); }, [locale, pageKey]);
+  useEffect(() => { void load(); }, [load]);
 
   async function save(nextPublished: boolean) {
     setError(""); setSuccess(""); setJsonError("");
@@ -77,10 +77,10 @@ export function SiteContentPage() {
     }
     setBusy(true);
     try {
-      const response = await fetch("/api/admin-site-content", {
+      const response = await fetch("/api/admin-workspace", {
         method: "POST", credentials: "include",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ locale, pageKey, content, published: nextPublished })
+        body: JSON.stringify({ action: "save_site_content", locale, pageKey, content, published: nextPublished })
       });
       const result = await response.json() as ApiResult;
       if (!response.ok || !result.ok) throw new Error(result.code || "save_failed");
