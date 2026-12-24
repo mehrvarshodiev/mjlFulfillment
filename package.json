@@ -14,7 +14,7 @@
     "lint": "eslint ."
   },
   "dependencies": {
-    "i18next": "^25.5.0",
+    "i18next": "^26.3.4",
     "i18next-browser-languagedetector": "^8.2.0",
     "lucide-react": "^0.468.0",
     "react": "^19.1.0",
