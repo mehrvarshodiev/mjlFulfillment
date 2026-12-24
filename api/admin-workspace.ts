@@ -114,6 +114,13 @@ async function ensureWorkspace(sql: Sql) {
     updated_by TEXT NOT NULL,
     updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
   )`;
+  await sql`CREATE TABLE IF NOT EXISTS mjl_site_content (
+    id BIGSERIAL PRIMARY KEY, page_key TEXT NOT NULL, locale VARCHAR(5) NOT NULL,
+    content JSONB NOT NULL DEFAULT '{}'::jsonb, published_content JSONB, published BOOLEAN NOT NULL DEFAULT FALSE,
+    updated_by TEXT NOT NULL, updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW(), UNIQUE(page_key, locale)
+  )`;
+  await sql`ALTER TABLE mjl_site_content ADD COLUMN IF NOT EXISTS published_content JSONB`;
+  await sql`UPDATE mjl_site_content SET published_content=content WHERE published=TRUE AND published_content IS NULL`;
   await sql`CREATE TABLE IF NOT EXISTS mjl_workspace_events (
     id BIGSERIAL PRIMARY KEY,
     actor_id TEXT NOT NULL,
@@ -197,6 +204,14 @@ export default async function handler(req: Request, res: Response) {
         ]) as unknown as [Record<string, unknown>[], Array<{ total?: number | string }>];
         return res.status(200).json({ ok: true, items, total: Number(count[0]?.total || 0), offset });
       }
+      if (resource === "site-content") {
+        const locale = url.searchParams.get("locale") || "ru";
+        const pageKey = url.searchParams.get("pageKey") || "";
+        if (!["ru","en","zh","ky","kk","uz","tg"].includes(locale) || !["home","services","china","about","contacts","appInstall"].includes(pageKey)) return fail(res, 400, "invalid_content_target");
+        const rows = (await sql`SELECT page_key, locale, content, published, updated_at
+          FROM mjl_site_content WHERE locale=${locale} AND page_key=${pageKey} LIMIT 1`) as unknown as Array<Record<string, unknown>>;
+        return res.status(200).json({ ok: true, record: rows[0] || null });
+      }
       if (resource === "content") {
         const [items, count] = await Promise.all([
           sql`SELECT id::text AS id, slug, title, description, body, seo_title, seo_description, published, updated_at
@@ -271,6 +286,26 @@ export default async function handler(req: Request, res: Response) {
       if (!rows[0]) return fail(res, 404, "invoice_not_found");
       await audit(sql, actor, "invoice", id, "status_changed", { status });
       return res.status(200).json({ ok: true, invoice: rows[0] });
+    }
+    if (action === "save_site_content") {
+      const locale = text(body.locale, 5);
+      const pageKey = text(body.pageKey, 32);
+      const published = body.published === true;
+      const content = body.content;
+      if (!["ru","en","zh","ky","kk","uz","tg"].includes(locale) || !["home","services","china","about","contacts","appInstall"].includes(pageKey)) return fail(res, 400, "invalid_content_target");
+      if (!content || typeof content !== "object" || Array.isArray(content)) return fail(res, 400, "invalid_content");
+      let serialized = "";
+      try { serialized = JSON.stringify(content); } catch { return fail(res, 400, "invalid_content"); }
+      if (serialized.length > 20000) return fail(res, 413, "content_too_large");
+      const rows = (await sql`INSERT INTO mjl_site_content (page_key, locale, content, published_content, published, updated_by)
+        VALUES (${pageKey}, ${locale}, ${serialized}::jsonb, CASE WHEN ${published} THEN ${serialized}::jsonb ELSE NULL END, ${published}, ${actor})
+        ON CONFLICT (page_key, locale) DO UPDATE SET content=EXCLUDED.content,
+          published_content=CASE WHEN ${published} THEN EXCLUDED.content ELSE mjl_site_content.published_content END,
+          published=CASE WHEN ${published} THEN TRUE ELSE mjl_site_content.published END,
+          updated_by=EXCLUDED.updated_by, updated_at=NOW()
+        RETURNING page_key, locale, content, published, updated_at`) as unknown as Array<Record<string, unknown>>;
+      await audit(sql, actor, "site_content", pageKey + ":" + locale, published ? "published" : "draft_saved", { pageKey, locale });
+      return res.status(200).json({ ok: true, record: rows[0] });
     }
     if (action === "save_content") {
       const slug = text(body.slug, 80).toLowerCase().replace(/[^a-z0-9-]/g, "-").replace(/-+/g, "-").replace(/^-|-$/g, "");

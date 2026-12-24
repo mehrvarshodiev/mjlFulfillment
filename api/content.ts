@@ -11,6 +11,23 @@ export default async function handler(req: Request, res: Response) {
     res.setHeader("Allow", "GET");
     return res.status(405).json({ ok: false, code: "method_not_allowed" });
   }
+  const url = new URL(req.url || "/api/content", "https://mjlfulfillment.vercel.app");
+  const locale = url.searchParams.get("locale");
+  if (locale !== null) {
+    res.setHeader("Cache-Control", "no-store, max-age=0");
+    if (!["ru","en","zh","ky","kk","uz","tg"].includes(locale)) return res.status(400).json({ ok: false, code: "invalid_locale" });
+    const databaseUrl = process.env.DATABASE_URL || process.env.POSTGRES_URL;
+    if (!databaseUrl) return res.status(200).json({ ok: true, pages: {} });
+    try {
+      const sql = neon(databaseUrl);
+      const rows = await sql`SELECT page_key, published_content AS content FROM mjl_site_content WHERE locale=${locale} AND published=TRUE`;
+      const pages: Record<string, unknown> = {};
+      for (const row of rows) {
+        if (typeof row.page_key === "string" && row.content && typeof row.content === "object" && !Array.isArray(row.content)) pages[row.page_key] = row.content;
+      }
+      return res.status(200).json({ ok: true, pages });
+    } catch { return res.status(200).json({ ok: true, pages: {} }); }
+  }
   const slug = typeof req.url === "string"
     ? new URL(req.url, "https://mjlfulfillment.vercel.app").searchParams.get("slug")?.trim().toLowerCase() || ""
     : "";

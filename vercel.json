@@ -96,6 +96,34 @@
     {
       "source": "/tg/page/:slug",
       "destination": "/index.html"
+    },
+    {
+      "source": "/admin/site-content",
+      "destination": "/index.html"
+    },
+    {
+      "source": "/en/admin/site-content",
+      "destination": "/index.html"
+    },
+    {
+      "source": "/zh/admin/site-content",
+      "destination": "/index.html"
+    },
+    {
+      "source": "/ky/admin/site-content",
+      "destination": "/index.html"
+    },
+    {
+      "source": "/kk/admin/site-content",
+      "destination": "/index.html"
+    },
+    {
+      "source": "/uz/admin/site-content",
+      "destination": "/index.html"
+    },
+    {
+      "source": "/tg/admin/site-content",
+      "destination": "/index.html"
     }
   ]
 }

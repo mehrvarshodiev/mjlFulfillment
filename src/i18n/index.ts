@@ -43,3 +43,27 @@ void i18n.use(initReactI18next).init({
 });
 
 export default i18n;
+
+const initialLanguage = resolveInitialLanguage();
+if (typeof window !== "undefined") {
+  const loadedLocales = new Set<string>();
+  const loadPublishedContent = async (language: string) => {
+    if (!supportedLanguages.includes(language as SupportedLanguage) || loadedLocales.has(language)) return;
+    try {
+      const response = await fetch(`/api/content?locale=${language}`, { cache: "no-store" });
+      if (!response.ok) return;
+      const result = await response.json() as { ok?: boolean; pages?: Record<string, unknown> };
+      if (!result.ok || !result.pages) return;
+      for (const [pageKey, content] of Object.entries(result.pages)) {
+        if (content && typeof content === "object" && !Array.isArray(content)) {
+          i18n.addResourceBundle(language, "translation", { [pageKey]: content }, true, true);
+        }
+      }
+      loadedLocales.add(language);
+    } catch {
+      // Keep bundled translations available when the CMS API is temporarily unavailable.
+    }
+  };
+  void loadPublishedContent(initialLanguage);
+  i18n.on("languageChanged", (language) => { void loadPublishedContent(language); });
+}

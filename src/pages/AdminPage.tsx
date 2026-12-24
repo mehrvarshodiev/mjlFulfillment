@@ -189,6 +189,7 @@ export function AdminPage() {
           <Link className="is-muted" to="/admin/operations?section=customers"><Building2 size={17}/> Клиенты</Link>
           <Link className="is-muted" to="/admin/operations?section=shipments"><PackageCheck size={17}/> Операции</Link>
           <Link className="is-muted" to="/admin/operations?section=content"><Globe2 size={17}/> Сайт и контент</Link>
+          <Link className="is-muted" to="/admin/site-content"><Globe2 size={17}/> Редактор страниц</Link>
         </nav>
         <div className="admin-sidebar-bottom">
           <div className="admin-sidebar-status"><i/> CRM подключена</div>
