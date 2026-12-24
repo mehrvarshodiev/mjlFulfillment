@@ -143,6 +143,8 @@ Admin capabilities:
 - CMS: create and edit text pages, SEO title/description and publication state. Published pages are available at `/page/:slug`.
 - Business overview: lead, customer, shipment and invoice summary metrics.
 
+The website text editor is available at `/admin/site-content` for authorized administrators. It manages the existing `home`, `services`, `china`, `about`, `contacts` and `appInstall` translation groups in all seven supported locales (RU, EN, ZH, KY, KK, UZ, TG). The editor starts from the bundled translation dictionary, stores working drafts in `mjl_site_content`, and publishes a separate snapshot so saving a draft never replaces the live version. Published text is loaded by the public content endpoint and applied to the active locale without changing the page layout or styles. The editor currently exposes the translation object as JSON; media uploads, drag-and-drop section ordering, separate tariff entities, navigation/contact settings and user-role management are not part of this phase.
+
 The customer portal displays only the signed-in customer’s shipment and invoice records. Workspace data is stored in Neon tables `mjl_shipments`, `mjl_shipment_events`, `mjl_invoices`, `mjl_content_pages` and `mjl_workspace_events`; schema creation is idempotent. Admin writes are same-origin protected and logged in the workspace audit table.
 
 Telegram OIDC must be configured for administrator sign-in. If the Telegram Login/OIDC client credentials are not present in Vercel, the admin sign-in method remains unavailable until those server-only credentials and the exact callback URI are configured. Do not expose credentials through `VITE_*` variables.
