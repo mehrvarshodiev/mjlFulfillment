@@ -14,6 +14,7 @@ export default async function handler(req: Request, res: Response) {
   const url = new URL(req.url || "/api/content", "https://mjlfulfillment.vercel.app");
   const locale = url.searchParams.get("locale");
   if (locale !== null) {
+    res.setHeader("Cache-Control", "no-store, max-age=0");
     if (!["ru","en","zh","ky","kk","uz","tg"].includes(locale)) return res.status(400).json({ ok: false, code: "invalid_locale" });
     const databaseUrl = process.env.DATABASE_URL || process.env.POSTGRES_URL;
     if (!databaseUrl) return res.status(200).json({ ok: true, pages: {} });
