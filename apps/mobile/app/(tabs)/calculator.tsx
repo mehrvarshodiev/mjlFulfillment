@@ -3,7 +3,7 @@ import { ActivityIndicator, Pressable, ScrollView, StyleSheet, Text, TextInput, 
 import { SafeAreaView } from "react-native-safe-area-context";
 import { useRouter } from "expo-router";
 import Constants from "expo-constants";
-import { useAppLanguage } from "../../src/i18n";
+import { useAppLanguage } from "../../src/use-app-language";
 import { colors } from "../../src/theme";
 
 type Packaging = "standard" | "protective" | "custom";
