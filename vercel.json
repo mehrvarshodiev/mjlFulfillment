@@ -12,6 +12,90 @@
     {
       "source": "/api/auth/:path*",
       "destination": "/api/auth-handler?__auth_path=:path*"
+    },
+    {
+      "source": "/admin",
+      "destination": "/index.html"
+    },
+    {
+      "source": "/admin/operations",
+      "destination": "/index.html"
+    },
+    {
+      "source": "/page/:slug",
+      "destination": "/index.html"
+    },
+    {
+      "source": "/en/admin",
+      "destination": "/index.html"
+    },
+    {
+      "source": "/en/admin/operations",
+      "destination": "/index.html"
+    },
+    {
+      "source": "/en/page/:slug",
+      "destination": "/index.html"
+    },
+    {
+      "source": "/zh/admin",
+      "destination": "/index.html"
+    },
+    {
+      "source": "/zh/admin/operations",
+      "destination": "/index.html"
+    },
+    {
+      "source": "/zh/page/:slug",
+      "destination": "/index.html"
+    },
+    {
+      "source": "/ky/admin",
+      "destination": "/index.html"
+    },
+    {
+      "source": "/ky/admin/operations",
+      "destination": "/index.html"
+    },
+    {
+      "source": "/ky/page/:slug",
+      "destination": "/index.html"
+    },
+    {
+      "source": "/kk/admin",
+      "destination": "/index.html"
+    },
+    {
+      "source": "/kk/admin/operations",
+      "destination": "/index.html"
+    },
+    {
+      "source": "/kk/page/:slug",
+      "destination": "/index.html"
+    },
+    {
+      "source": "/uz/admin",
+      "destination": "/index.html"
+    },
+    {
+      "source": "/uz/admin/operations",
+      "destination": "/index.html"
+    },
+    {
+      "source": "/uz/page/:slug",
+      "destination": "/index.html"
+    },
+    {
+      "source": "/tg/admin",
+      "destination": "/index.html"
+    },
+    {
+      "source": "/tg/admin/operations",
+      "destination": "/index.html"
+    },
+    {
+      "source": "/tg/page/:slug",
+      "destination": "/index.html"
     }
   ]
 }
