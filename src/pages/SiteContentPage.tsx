@@ -67,10 +67,11 @@ export function SiteContentPage() {
 
   async function save(nextPublished: boolean) {
     setError(""); setSuccess(""); setJsonError("");
-    let content: unknown;
+    let content: Record<string, unknown>;
     try {
-      content = JSON.parse(source);
-      if (!content || typeof content !== "object" || Array.isArray(content)) throw new Error("object_required");
+      const parsed: unknown = JSON.parse(source);
+      if (!parsed || typeof parsed !== "object" || Array.isArray(parsed)) throw new Error("object_required");
+      content = parsed as Record<string, unknown>;
     } catch {
       setJsonError("Проверьте JSON: нужен корректный объект { ... }, без ошибок в запятых и кавычках.");
       return;
