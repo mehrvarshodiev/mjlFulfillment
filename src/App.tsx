@@ -11,6 +11,7 @@ import { LoginPage } from "./pages/LoginPage";
 import { UserProfilePage } from "./pages/UserProfilePage";
 import { AdminPage } from "./pages/AdminPage";
 import { OperationsPage } from "./pages/OperationsPage";
+import { SiteContentPage } from "./pages/SiteContentPage";
 import { CmsPage } from "./pages/CmsPage";
 import { RequireAuth } from "./auth/RequireAuth";
 
@@ -34,6 +35,7 @@ export default function App() {
       <Route element={<RequireAuth />}>
         <Route path="admin" element={<AdminPage />} />
         <Route path="admin/operations" element={<OperationsPage />} />
+        <Route path="admin/site-content" element={<SiteContentPage />} />
       </Route>
     </Routes>
   );
