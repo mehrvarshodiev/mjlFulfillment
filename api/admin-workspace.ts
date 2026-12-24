@@ -120,6 +120,7 @@ async function ensureWorkspace(sql: Sql) {
     updated_by TEXT NOT NULL, updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW(), UNIQUE(page_key, locale)
   )`;
   await sql`ALTER TABLE mjl_site_content ADD COLUMN IF NOT EXISTS published_content JSONB`;
+  await sql`UPDATE mjl_site_content SET published_content=content WHERE published=TRUE AND published_content IS NULL`;
   await sql`CREATE TABLE IF NOT EXISTS mjl_workspace_events (
     id BIGSERIAL PRIMARY KEY,
     actor_id TEXT NOT NULL,
