@@ -116,9 +116,10 @@ async function ensureWorkspace(sql: Sql) {
   )`;
   await sql`CREATE TABLE IF NOT EXISTS mjl_site_content (
     id BIGSERIAL PRIMARY KEY, page_key TEXT NOT NULL, locale VARCHAR(5) NOT NULL,
-    content JSONB NOT NULL DEFAULT '{}'::jsonb, published BOOLEAN NOT NULL DEFAULT FALSE,
+    content JSONB NOT NULL DEFAULT '{}'::jsonb, published_content JSONB, published BOOLEAN NOT NULL DEFAULT FALSE,
     updated_by TEXT NOT NULL, updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW(), UNIQUE(page_key, locale)
   )`;
+  await sql`ALTER TABLE mjl_site_content ADD COLUMN IF NOT EXISTS published_content JSONB`;
   await sql`CREATE TABLE IF NOT EXISTS mjl_workspace_events (
     id BIGSERIAL PRIMARY KEY,
     actor_id TEXT NOT NULL,
@@ -295,10 +296,12 @@ export default async function handler(req: Request, res: Response) {
       let serialized = "";
       try { serialized = JSON.stringify(content); } catch { return fail(res, 400, "invalid_content"); }
       if (serialized.length > 20000) return fail(res, 413, "content_too_large");
-      const rows = await sql`INSERT INTO mjl_site_content (page_key, locale, content, published, updated_by)
-        VALUES (${pageKey}, ${locale}, ${serialized}::jsonb, ${published}, ${actor})
+      const rows = await sql`INSERT INTO mjl_site_content (page_key, locale, content, published_content, published, updated_by)
+        VALUES (${pageKey}, ${locale}, ${serialized}::jsonb, CASE WHEN ${published} THEN ${serialized}::jsonb ELSE NULL END, ${published}, ${actor})
         ON CONFLICT (page_key, locale) DO UPDATE SET content=EXCLUDED.content,
-          published=EXCLUDED.published, updated_by=EXCLUDED.updated_by, updated_at=NOW()
+          published_content=CASE WHEN ${published} THEN EXCLUDED.content ELSE mjl_site_content.published_content END,
+          published=CASE WHEN ${published} THEN TRUE ELSE mjl_site_content.published END,
+          updated_by=EXCLUDED.updated_by, updated_at=NOW()
         RETURNING page_key, locale, content, published, updated_at`;
       await audit(sql, actor, "site_content", pageKey + ":" + locale, published ? "published" : "draft_saved", { pageKey, locale });
       return res.status(200).json({ ok: true, record: rows[0] });
