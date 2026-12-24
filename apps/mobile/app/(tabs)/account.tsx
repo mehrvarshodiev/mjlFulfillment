@@ -1,6 +1,6 @@
 import { SafeAreaView } from "react-native-safe-area-context";
 import { SiteWebView } from "../../src/site-webview";
-import { useAppLanguage } from "../../src/i18n";
+import { useAppLanguage } from "../../src/use-app-language";
 import { colors } from "../../src/theme";
 import { StyleSheet } from "react-native";
 
