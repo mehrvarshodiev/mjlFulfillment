@@ -46,7 +46,7 @@ export default i18n;
 
 const initialLanguage = resolveInitialLanguage();
 if (typeof window !== "undefined") {
-  void fetch(`/api/site-content?locale=${initialLanguage}`, { cache: "no-store" })
+  void fetch(`/api/content?locale=${initialLanguage}`, { cache: "no-store" })
     .then(async (response) => {
       if (!response.ok) return null;
       return await response.json() as { ok?: boolean; pages?: Record<string, unknown> };
