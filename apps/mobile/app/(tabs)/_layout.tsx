@@ -1,6 +1,6 @@
 import { Tabs } from "expo-router";
 import { Text } from "react-native";
-import { useAppLanguage } from "../../src/i18n";
+import { useAppLanguage } from "../../src/use-app-language";
 import { colors } from "../../src/theme";
 
 export default function TabsLayout() {
