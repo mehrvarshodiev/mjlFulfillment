@@ -43,3 +43,23 @@ void i18n.use(initReactI18next).init({
 });
 
 export default i18n;
+
+const initialLanguage = resolveInitialLanguage();
+if (typeof window !== "undefined") {
+  void fetch(`/api/site-content?locale=${initialLanguage}`, { cache: "no-store" })
+    .then(async (response) => {
+      if (!response.ok) return null;
+      return await response.json() as { ok?: boolean; pages?: Record<string, unknown> };
+    })
+    .then((result) => {
+      if (!result?.ok || !result.pages) return;
+      for (const [pageKey, content] of Object.entries(result.pages)) {
+        if (content && typeof content === "object" && !Array.isArray(content)) {
+          i18n.addResourceBundle(initialLanguage, "translation", { [pageKey]: content }, true, true);
+        }
+      }
+    })
+    .catch(() => {
+      // Keep bundled translations available when the CMS API is temporarily unavailable.
+    });
+}
