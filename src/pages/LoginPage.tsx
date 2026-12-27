@@ -18,8 +18,8 @@ export function LoginPage() {
   const returnPath = state?.from || profilePath;
   const localizedLoginPath = localizedLanguages.has(language) ? `/${language}/login` : "/login";
   const providerError = new URLSearchParams(location.search).has("error");
-  const [authMethods, setAuthMethods] = useState<{ google: boolean; yandex: boolean; telegram: boolean; magicLink: boolean } | null>(null);
-  const [busyProvider, setBusyProvider] = useState<"google" | "telegram" | null>(null);
+  const [authMethods, setAuthMethods] = useState<{ telegram: boolean } | null>(null);
+  const [busyProvider, setBusyProvider] = useState<"telegram" | null>(null);
   const [error, setError] = useState("");
 
   useEffect(() => {
@@ -27,48 +27,18 @@ export function LoginPage() {
     fetch("/api/auth-status", { credentials: "same-origin", cache: "no-store" })
       .then(async (response) => {
         if (!response.ok) throw new Error("Authentication status unavailable");
-        return response.json() as Promise<{ google?: boolean; yandex?: boolean; telegram?: boolean; magicLink?: boolean }>;
+        return response.json() as Promise<{ telegram?: boolean }>;
       })
       .then((config) => {
-        if (active) setAuthMethods({
-          google: config.google === true,
-          yandex: false,
-          telegram: config.telegram === true,
-          magicLink: false
-        });
+        if (active) setAuthMethods({ telegram: config.telegram === true });
       })
       .catch(() => {
-        if (active) setAuthMethods({ google: false, yandex: false, telegram: false, magicLink: false });
+        if (active) setAuthMethods({ telegram: false });
       });
     return () => { active = false; };
   }, []);
 
   if (!sessionPending && session) return <Navigate to={state?.from || profilePath} replace />;
-
-  async function signInWithGoogle() {
-    setError("");
-    setBusyProvider("google");
-    try {
-      const result = await authClient.signIn.social({
-        provider: "google",
-        callbackURL: returnPath,
-        newUserCallbackURL: returnPath,
-        errorCallbackURL: localizedLoginPath
-      });
-      if (result.error) {
-        const details = result.error as { code?: unknown; message?: unknown; status?: unknown };
-        const code = typeof details.code === "string" ? details.code : "OAUTH_REQUEST_FAILED";
-        const message = typeof details.message === "string" ? details.message.slice(0, 180) : "";
-        const status = typeof details.status === "number" ? ` (HTTP ${details.status})` : "";
-        setError(`Google sign-in: ${code}${status}${message ? ` — ${message}` : ""}`);
-      }
-    } catch (cause) {
-      const message = cause instanceof Error ? cause.message.slice(0, 180) : "Unknown client error";
-      setError(`Google sign-in request failed: ${message}`);
-    } finally {
-      setBusyProvider(null);
-    }
-  }
 
   async function signInWithTelegram() {
     setError("");
@@ -131,35 +101,6 @@ export function LoginPage() {
             <>
               <div className="auth-social-buttons" aria-label={t("auth.login.socialHeading")}>
                 <button
-                  className="auth-social-button auth-social-button--google"
-                  type="button"
-                  onClick={signInWithGoogle}
-                  disabled={busyProvider !== null || !authMethods.google}
-                  title={!authMethods.google ? t("auth.login.providerSetupRequired") : undefined}
-                  aria-describedby={!authMethods.google ? "auth-google-status" : undefined}
-                >
-                  {busyProvider === "google" ? <LoaderCircle className="auth-spinner-icon" size={19} /> : <span className="auth-provider-mark auth-google-mark" aria-hidden="true">G</span>}
-                  <span className="auth-provider-copy">
-                    <strong>{t("auth.login.google")}</strong>
-                    <small>{t("auth.login.googleHint")}</small>
-                  </span>
-                  {!authMethods.google && <span className="auth-provider-status" id="auth-google-status">{t("auth.login.notConfigured")}</span>}
-                </button>
-                <button
-                  className="auth-social-button auth-social-button--yandex"
-                  type="button"
-                  disabled
-                  title={t("auth.login.providerSetupRequired")}
-                  aria-describedby="auth-yandex-status"
-                >
-                  <span className="auth-provider-mark auth-yandex-mark" aria-hidden="true">Я</span>
-                  <span className="auth-provider-copy">
-                    <strong>{t("auth.login.yandex")}</strong>
-                    <small>{t("auth.login.yandexHint")}</small>
-                  </span>
-                  <span className="auth-provider-status" id="auth-yandex-status">{t("auth.login.notConfigured")}</span>
-                </button>
-                <button
                   className="auth-social-button auth-social-button--telegram"
                   type="button"
                   onClick={signInWithTelegram}
@@ -176,7 +117,7 @@ export function LoginPage() {
                 </button>
               </div>
 
-              {!authMethods.google && !authMethods.telegram && (
+              {!authMethods.telegram && (
                 <p className="auth-error-message" role="status">{t("auth.login.providerUnavailable")}</p>
               )}
             </>

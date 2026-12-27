@@ -16,7 +16,7 @@ export default function handler(req: IncomingMessage, res: ServerResponse) {
     res.setHeader("Content-Type", "application/json; charset=utf-8");
     res.statusCode = 200;
     res.end(JSON.stringify({
-      google: Boolean(process.env.GOOGLE_CLIENT_ID && process.env.GOOGLE_CLIENT_SECRET),
+      google: false,
       yandex: false,
       magicLink: false,
       telegram: Boolean(

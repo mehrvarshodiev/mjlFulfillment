@@ -45,7 +45,6 @@ const database = new Pool({
   connectionTimeoutMillis: 10_000
 });
 
-const googleConfigured = Boolean(process.env.GOOGLE_CLIENT_ID && process.env.GOOGLE_CLIENT_SECRET);
 // Reuse the BotFather OIDC credentials already used by the Telegram username-verification flow.
 const telegramClientId = process.env.TELEGRAM_OIDC_CLIENT_ID || process.env.TELEGRAM_LOGIN_CLIENT_ID;
 const telegramClientSecret = process.env.TELEGRAM_OIDC_CLIENT_SECRET || process.env.TELEGRAM_LOGIN_CLIENT_SECRET;
@@ -75,14 +74,7 @@ export const auth = betterAuth({
     }
   },
   emailAndPassword: { enabled: false },
-  socialProviders: googleConfigured
-    ? {
-        google: {
-          clientId: process.env.GOOGLE_CLIENT_ID!,
-          clientSecret: process.env.GOOGLE_CLIENT_SECRET!
-        }
-      }
-    : {},
+  socialProviders: {},
   plugins: telegramConfigured
     ? [
         genericOAuth({
