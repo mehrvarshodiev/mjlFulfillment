@@ -13,7 +13,13 @@ import "../styles/workspace.css";
 
 type PageKey = "home" | "services" | "china" | "about" | "contacts" | "appInstall";
 type Locale = (typeof supportedLanguages)[number];
-type RecordData = { content: Record<string, unknown>; published: boolean; updated_at?: string };
+type RecordData = {
+  content: Record<string, unknown>;
+  published: boolean;
+  has_published?: boolean;
+  has_draft_changes?: boolean;
+  updated_at?: string;
+};
 type ApiResult = { ok?: boolean; code?: string; record?: RecordData | null };
 
 const defaults: Record<Locale, Record<PageKey, unknown>> = {
@@ -36,10 +42,14 @@ const pageOptions: { id: PageKey; label: string; href: string; hint: string }[] 
 const languageLabels: Record<Locale, string> = { ru: "Русский", en: "English", zh: "中文", ky: "Кыргызча", kk: "Қазақша", uz: "O‘zbekcha", tg: "Тоҷикӣ" };
 
 export function SiteContentPage() {
-  const [locale, setLocale] = useState<Locale>("ru");
+  const [locale, setLocale] = useState<Locale>(() => {
+    const currentLanguage = i18n.resolvedLanguage || i18n.language || "ru";
+    return supportedLanguages.includes(currentLanguage as Locale) ? currentLanguage as Locale : "ru";
+  });
   const [pageKey, setPageKey] = useState<PageKey>("home");
   const [source, setSource] = useState("");
-  const [published, setPublished] = useState(false);
+  const [hasPublished, setHasPublished] = useState(false);
+  const [hasDraftChanges, setHasDraftChanges] = useState(false);
   const [loading, setLoading] = useState(true);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
@@ -55,11 +65,13 @@ export function SiteContentPage() {
       if (!response.ok || !result.ok) throw new Error(result.code || "load_failed");
       const content = result.record?.content ?? defaults[locale][pageKey];
       setSource(JSON.stringify(content, null, 2));
-      setPublished(result.record?.published === true);
+      setHasPublished(result.record?.has_published === true || result.record?.published === true);
+      setHasDraftChanges(result.record?.has_draft_changes === true);
     } catch {
       setError("Не удалось загрузить содержимое. Проверьте авторизацию администратора и подключение к базе данных.");
       setSource(JSON.stringify(defaults[locale][pageKey] ?? {}, null, 2));
-      setPublished(false);
+      setHasPublished(false);
+      setHasDraftChanges(false);
     } finally { setLoading(false); }
   }, [locale, pageKey]);
 
@@ -85,7 +97,8 @@ export function SiteContentPage() {
       });
       const result = await response.json() as ApiResult;
       if (!response.ok || !result.ok) throw new Error(result.code || "save_failed");
-      setPublished(result.record?.published === true || nextPublished);
+      setHasPublished(result.record?.has_published === true || result.record?.published === true || nextPublished);
+      setHasDraftChanges(result.record?.has_draft_changes === true);
       if (nextPublished) {
         i18n.addResourceBundle(locale, "translation", { [pageKey]: content }, true, true);
       }
@@ -104,7 +117,7 @@ export function SiteContentPage() {
     <section className="ops-kpi-grid" aria-label="Возможности редактора">
       <article><span>Раздел</span><strong>{pageOptions.length}</strong><small>Существующих страниц</small></article>
       <article><span>Локализации</span><strong>{supportedLanguages.length}</strong><small>RU · EN · ZH · KY · KK · UZ · TG</small></article>
-      <article><span>Состояние</span><strong>{published ? "LIVE" : "DRAFT"}</strong><small>{published ? "Опубликованная версия" : "Черновик / исходная версия"}</small></article>
+      <article><span>Состояние</span><strong>{hasDraftChanges || !hasPublished ? "DRAFT" : "LIVE"}</strong><small>{hasDraftChanges ? "Есть изменения, не опубликованные на сайте" : hasPublished ? "Актуальная опубликованная версия" : "Пока нет опубликованной версии"}</small></article>
       <article><span>Сохранение</span><strong>Neon DB</strong><small>Серверная база данных</small></article>
     </section>
     <section className="ops-panel">
