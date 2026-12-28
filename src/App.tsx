@@ -14,6 +14,7 @@ import { OperationsPage } from "./pages/OperationsPage";
 import { SiteContentPage } from "./pages/SiteContentPage";
 import { CmsPage } from "./pages/CmsPage";
 import { RequireAuth } from "./auth/RequireAuth";
+import { RequireAdmin } from "./auth/RequireAdmin";
 
 export default function App() {
   return (
@@ -32,7 +33,7 @@ export default function App() {
         </Route>
         <Route path="*" element={<Navigate to="/" replace />} />
       </Route>
-      <Route element={<RequireAuth />}>
+      <Route element={<RequireAdmin />}>
         <Route path="admin" element={<AdminPage />} />
         <Route path="admin/operations" element={<OperationsPage />} />
         <Route path="admin/site-content" element={<SiteContentPage />} />
