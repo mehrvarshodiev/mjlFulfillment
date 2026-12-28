@@ -74,23 +74,18 @@ Copy `.env.example` to `.env.local` for local development. Use `BETTER_AUTH_URL=
 - `BETTER_AUTH_SECRET` — a unique random secret of at least 32 characters. Generate one with `openssl rand -base64 32`.
 - `BETTER_AUTH_URL` — `https://mjlfulfillment.vercel.app` in Production; use `http://localhost:3000` locally. For Preview, the auth server automatically prefers Vercel's unique deployment URL; do not set a Production-only `BETTER_AUTH_URL` override in Preview.
 - `BETTER_AUTH_TRUSTED_ORIGINS` — optional comma-separated extra origins for trusted preview domains.
-- `GOOGLE_CLIENT_ID` and `GOOGLE_CLIENT_SECRET` — Google OAuth credentials.
-- `YANDEX_CLIENT_ID` and `YANDEX_CLIENT_SECRET` — Yandex ID OAuth credentials.
 - `TELEGRAM_OIDC_CLIENT_ID` and `TELEGRAM_OIDC_CLIENT_SECRET` — optional separate Telegram Login OIDC credentials. If omitted, the account login reuses `TELEGRAM_LOGIN_CLIENT_ID` and `TELEGRAM_LOGIN_CLIENT_SECRET` already used by the contact-form Telegram verification.
 - Email magic-link delivery is not implemented in the current login flow. `RESEND_API_KEY` and `AUTH_FROM_EMAIL` are not currently consumed by the application; do not configure them expecting email sign-in to become available.
 
 **Never expose these values as `VITE_*` variables.** Keep OAuth secrets, database URLs, Resend keys and the Better Auth secret server-only.
 
-### OAuth callback URLs
+### Telegram callback URL
 
-Register these exact callback URLs in the OAuth provider consoles (the Yandex URI uses Better Auth’s Generic OAuth callback route):
+Register this exact callback URL in @BotFather → Login Widget for the production domain:
 
-- Google: `https://mjlfulfillment.vercel.app/api/auth/callback/google`
-- Yandex ID: `https://mjlfulfillment.vercel.app/api/auth/callback/yandex`
-- Telegram Login (OIDC / Better Auth): `https://mjlfulfillment.vercel.app/api/auth/callback/telegram-oidc`
-- Local development (optional): `http://localhost:3000/api/auth/callback/google` and `http://localhost:3000/api/auth/callback/yandex`
+- `https://mjlfulfillment.vercel.app/api/auth/callback/telegram-oidc`
 
-For Google, add `https://mjlfulfillment.vercel.app` as an authorized JavaScript origin. For Yandex ID, enable the `login:info` and `login:email` scopes. Add each Preview URL separately if OAuth is also required on Preview deployments.
+For Preview deployments, add the matching Preview callback URL separately if Telegram sign-in is needed there.
 
 ### Initialize authentication tables
 
@@ -103,12 +98,12 @@ npx auth@latest migrate --yes --config ./src/server/auth.ts
 
 This creates Better Auth's user, session, account and verification tables in Neon. The customer profile table (`mjl_customer_profiles`) is created idempotently by the authenticated profile API on first use. Do not remove or rename the existing CRM tables.
 
-After adding or changing Vercel environment variables and completing the database migration, redeploy the application. Google sign-in requires its corresponding provider credentials. Telegram uses the official OIDC discovery document at `https://oauth.telegram.org/.well-known/openid-configuration`; register the exact Telegram callback URL above in @BotFather → Login Widget. The existing `TELEGRAM_LOGIN_CLIENT_ID` and `TELEGRAM_LOGIN_CLIENT_SECRET` are reused automatically; set the `TELEGRAM_OIDC_*` aliases only if you want separate credentials. Request the `openid` and `profile` scopes. Configured providers also require the Better Auth tables and a working production `DATABASE_URL`. Yandex and email Magic Link are not enabled in the current implementation.
+After adding or changing Vercel environment variables and completing the database migration, redeploy the application. Telegram is the only enabled sign-in provider. It uses the official OIDC discovery document at `https://oauth.telegram.org/.well-known/openid-configuration`; register the callback URL above in @BotFather → Login Widget. The existing `TELEGRAM_LOGIN_CLIENT_ID` and `TELEGRAM_LOGIN_CLIENT_SECRET` are reused automatically; set the `TELEGRAM_OIDC_*` aliases only if separate credentials are needed. Request the `openid` and `profile` scopes. Telegram sign-in also requires the Better Auth tables and a working production `DATABASE_URL`. Google, Yandex ID and email Magic Link are not part of the current login flow.
 
 ### Authentication behavior
 
-- Google OAuth is available only when valid Google credentials are configured. Telegram OIDC sign-in is available only when its BotFather credentials are configured.
-- Yandex ID OAuth and email Magic Link sign-in are currently disabled and are not exposed as working login methods in the application.
+- Telegram OIDC is the only sign-in provider exposed by the current application; it is available only when its BotFather credentials are configured.
+- Google OAuth, Yandex ID OAuth and email Magic Link are not enabled in the current login flow.
 - The frontend route guard redirects visitors without a valid session to `/login`; the profile API independently validates the session before reading or writing customer data.
 - Profile fields include contact name, company, optional INN, phone, Telegram username, marketplaces and FBO/FBS model.
 - The client portal reads the authenticated customer’s own shipment and invoice records from `/api/customer-portal`; it never accepts a customer ID from the browser.
@@ -118,7 +113,7 @@ After adding or changing Vercel environment variables and completing the databas
 
 ## Web administration
 
-The protected web CRM workspace is available at `/admin` after signing in with the Telegram OIDC account used by the private CRM administrator. The server verifies the Better Auth session and grants administrator access only to the verified Google account `mehrvarshodiev2406@gmail.com`, the Telegram OIDC username `@mehrvar_01`, or numeric Telegram account IDs explicitly listed in `MJL_ADMIN_TELEGRAM_IDS`; hiding the route in the browser is not the security boundary. `TELEGRAM_CHAT_ID` is only the CRM notification destination and is never used as an administrator identity.
+The protected web CRM workspace is available at `/admin` after signing in with the Telegram OIDC account used by the private CRM administrator. The server verifies the Better Auth session and grants administrator access only to the Telegram OIDC username `@mehrvar_01` or numeric Telegram account IDs explicitly listed in `MJL_ADMIN_TELEGRAM_IDS`; hiding the route in the browser is not the security boundary. `TELEGRAM_CHAT_ID` is only the CRM notification destination and is never used as an administrator identity.
 
 The admin API (`/api/admin`) provides:
 - Lead overview and status statistics.
@@ -128,12 +123,12 @@ The admin API (`/api/admin`) provides:
 
 The web workspace shares the existing `mjl_leads` and `mjl_lead_events` tables with the Telegram CRM bot. Changes made in the website and Telegram are therefore reflected in the same lead records. No separate database or parallel CRM is created.
 
-For admin access, sign in with the verified Google account `mehrvarshodiev2406@gmail.com` or Telegram OIDC account `@mehrvar_01`. Additional Telegram administrators can be added by numeric account ID through `MJL_ADMIN_TELEGRAM_IDS`. The notification destination `TELEGRAM_CHAT_ID` is not an administrator allowlist.
+For admin access, sign in with the Telegram OIDC account `@mehrvar_01`. Additional Telegram administrators can be added by numeric account ID through `MJL_ADMIN_TELEGRAM_IDS`. The notification destination `TELEGRAM_CHAT_ID` is not an administrator allowlist.
 
 
 ## Commercial workspace and operations
 
-The protected admin area is available at `/admin` and the operations workspace at `/admin/operations`. Administrator access is granted to the verified Google email `mehrvarshodiev2406@gmail.com`, Telegram OIDC username `@mehrvar_01`, or additional numeric Telegram user IDs explicitly configured in `MJL_ADMIN_TELEGRAM_IDS`. The API verifies the Better Auth session and the Telegram-derived account identity on every request; client-side route guards are not the security boundary.
+The protected admin area is available at `/admin` and the operations workspace at `/admin/operations`. Administrator access is granted to the Telegram OIDC username `@mehrvar_01` or additional numeric Telegram user IDs explicitly configured in `MJL_ADMIN_TELEGRAM_IDS`. The API verifies the Better Auth session and the Telegram-derived account identity on every request; client-side route guards are not the security boundary.
 
 Admin capabilities:
 - Lead CRM: view and filter leads, update status, inspect details and add internal notes; shared with the existing Telegram CRM.
