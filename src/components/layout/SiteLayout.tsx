@@ -1,11 +1,12 @@
 import { useEffect, useId, useRef, useState } from "react";
 import { Link, NavLink, Outlet, useLocation } from "react-router-dom";
-import { ArrowRight, ArrowUpRight, Check, ChevronDown, Instagram, Languages, Menu, MessageCircle, Moon, Phone, Send, Sun, X } from "lucide-react";
+import { ArrowRight, ArrowUpRight, Check, ChevronDown, Instagram, Languages, Menu, MessageCircle, Moon, Phone, Send, ShieldCheck, Sun, X } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import { MjlLogo } from "../brand/MjlLogo";
 import { SEOHead } from "../seo/SEOHead";
 import { ScrollExperience } from "./ScrollExperience";
 import { AccountMenu } from "../../auth/AccountMenu";
+import { authClient } from "../../auth/auth-client";
 
 const links = [
   { to: "/", key: "navigation.home", end: true },
@@ -15,6 +16,11 @@ const links = [
   { to: "/about", key: "navigation.about" },
   { to: "/contacts", key: "navigation.contacts" }
 ];
+
+const adminNavigationLabels: Record<string, string> = {
+  ru: "Админ-панель", en: "Admin", zh: "管理面板", ky: "Админ-панель",
+  kk: "Әкімші панелі", uz: "Admin paneli", tg: "Панели идоракунӣ"
+};
 
 type Theme = "dark" | "light";
 
@@ -256,6 +262,9 @@ function SocialLinks() {
 export function SiteLayout() {
   const { t, i18n } = useTranslation();
   const { pathname } = useLocation();
+  const { data: session } = authClient.useSession();
+  const [adminAccess, setAdminAccess] = useState(false);
+  const sessionUserId = session?.user?.id;
   const [menuOpen, setMenuOpen] = useState(false);
   const telegramContact = import.meta.env.VITE_TELEGRAM_URL as string | undefined;
   const whatsappContact = import.meta.env.VITE_WHATSAPP_URL as string | undefined;
@@ -277,10 +286,30 @@ export function SiteLayout() {
     tg: { open: "Кушодани менюи навигатсия", close: "Бастани менюи навигатсия", eyebrow: "ШИНОСОӢ БО MJL", footnote: "Логистика ва фулфилмент барои маркетплейсҳо" }
   };
   const copy = menuCopy[language] ?? menuCopy.ru!;
+  const adminLabel = adminNavigationLabels[language] ?? adminNavigationLabels.ru!;
   const openMenuLabel = copy.open;
   const closeMenuLabel = copy.close;
   const menuEyebrow = copy.eyebrow;
   const menuFootnote = copy.footnote;
+
+  useEffect(() => {
+    let active = true;
+    setAdminAccess(false);
+    if (!sessionUserId) return () => { active = false; };
+
+    fetch("/api/admin-workspace?resource=admin-access", {
+      credentials: "same-origin",
+      cache: "no-store"
+    })
+      .then((response) => {
+        if (active) setAdminAccess(response.ok);
+      })
+      .catch(() => {
+        if (active) setAdminAccess(false);
+      });
+
+    return () => { active = false; };
+  }, [sessionUserId]);
 
   useEffect(() => {
     let nextTheme: Theme = "dark";
@@ -402,6 +431,12 @@ export function SiteLayout() {
                 {t(link.key)}
               </NavLink>
             ))}
+            {adminAccess && (
+              <NavLink to="/admin" className={({ isActive }) => (isActive ? "nav-link active nav-link-admin" : "nav-link nav-link-admin")}>
+                <ShieldCheck size={14} aria-hidden="true" />
+                {adminLabel}
+              </NavLink>
+            )}
           </nav>
 
           <div className="header-quick-contacts">{telegramContact && <a href={telegramContact} target="_blank" rel="noopener noreferrer" aria-label="Telegram"><Send size={16}/><span>Ответим за 5 минут</span></a>}{whatsappContact && <a href={whatsappContact} target="_blank" rel="noopener noreferrer" aria-label="WhatsApp"><MessageCircle size={16}/><span>WhatsApp</span></a>}{publicPhone && <a href={`tel:${publicPhone.replace(/[^+\d]/g, "")}`}><Phone size={15}/><span>{publicPhone}</span></a>}</div>
@@ -481,6 +516,13 @@ export function SiteLayout() {
                   <ArrowRight className="mobile-menu-link-arrow" size={18} aria-hidden="true" />
                 </NavLink>
               ))}
+              {adminAccess && (
+                <NavLink to="/admin" onClick={closeMenu} className={({ isActive }) => isActive ? "mobile-menu-link mobile-menu-link--active" : "mobile-menu-link"}>
+                  <span className="mobile-menu-link-index">{String(links.length + 1).padStart(2, "0")}</span>
+                  <span className="mobile-menu-link-title">{adminLabel}</span>
+                  <ShieldCheck size={17} aria-hidden="true" />
+                </NavLink>
+              )}
             </nav>
 
             <div className="mobile-menu-footer">

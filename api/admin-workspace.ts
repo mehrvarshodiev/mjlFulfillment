@@ -155,6 +155,13 @@ export default async function handler(req: Request, res: Response) {
 
   if (!isAdminIdentity(session.user)) return fail(res, 403, "admin_access_required");
 
+  if (req.method === "GET") {
+    const requestUrl = new URL(req.url || "/api/admin-workspace", "https://mjlfulfillment.vercel.app");
+    if (requestUrl.searchParams.get("resource") === "admin-access") {
+      return res.status(200).json({ ok: true, isAdmin: true });
+    }
+  }
+
   const databaseUrl = process.env.DATABASE_URL || process.env.POSTGRES_URL;
   if (!databaseUrl) return fail(res, 503, "database_unavailable");
   let sql: Sql;
