@@ -63,6 +63,12 @@ function normalizeTelegramUsername(value: string): string | null {
   return TELEGRAM_USERNAME_PATTERN.test(username) ? username.toLowerCase() : null;
 }
 
+function getTelegramUsername(user: unknown): string {
+  if (!user || typeof user !== "object") return "";
+  const username = (user as Record<string, unknown>).telegramUsername;
+  return typeof username === "string" ? username : "";
+}
+
 function getLeadErrorKey(code: string | null): string {
   switch (code) {
     case "telegram_not_configured": return "contacts.errorNotConfigured";
@@ -97,6 +103,7 @@ export function ContactsPage() {
   const location = useLocation();
   const navigate = useNavigate();
   const { data: session, isPending: sessionPending } = authClient.useSession();
+  const authenticatedTelegramUsername = normalizeTelegramUsername(getTelegramUsername(session?.user));
   const [form, setForm] = useState<FormState>(initialForm);
   const [consent, setConsent] = useState(false);
   const [status, setStatus] = useState<"idle" | "sending" | "success" | "error">("idle");
@@ -242,7 +249,7 @@ export function ContactsPage() {
   // A verified Telegram OIDC login already proves ownership of this username.
   // Prefill the contact field when it is empty and reuse that verified identity.
   useEffect(() => {
-    const authenticatedUsername = normalizeTelegramUsername(session?.user?.telegramUsername ?? "");
+    const authenticatedUsername = authenticatedTelegramUsername;
     if (!authenticatedUsername) return;
 
     setForm((current) => ({
@@ -251,7 +258,7 @@ export function ContactsPage() {
     }));
     setVerifiedUsername(authenticatedUsername);
     setTelegramVerification("verified");
-  }, [session?.user?.id, session?.user?.telegramUsername]);
+  }, [session?.user?.id, authenticatedTelegramUsername]);
 
   useEffect(() => {
     if (!showAuthDialog) return;
