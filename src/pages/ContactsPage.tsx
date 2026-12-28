@@ -210,20 +210,6 @@ export function ContactsPage() {
     };
   }, []);
 
-  // A verified Telegram OIDC login already proves ownership of this username.
-  // Prefill the contact field when it is empty and reuse that verified identity.
-  useEffect(() => {
-    const authenticatedUsername = normalizeTelegramUsername(session?.user?.telegramUsername ?? "");
-    if (!authenticatedUsername) return;
-
-    setForm((current) => ({
-      ...current,
-      telegram: current.telegram.trim() ? current.telegram : authenticatedUsername
-    }));
-    setVerifiedUsername(authenticatedUsername);
-    setTelegramVerification("verified");
-  }, [session?.user?.id, session?.user?.telegramUsername]);
-
   // Restore the saved request only after the visitor signs in and returns here.
   useEffect(() => {
     if (!session?.user?.id) return;
@@ -252,6 +238,20 @@ export function ContactsPage() {
       // A malformed or unavailable draft must never prevent access to contacts.
     }
   }, [session?.user?.id]);
+
+  // A verified Telegram OIDC login already proves ownership of this username.
+  // Prefill the contact field when it is empty and reuse that verified identity.
+  useEffect(() => {
+    const authenticatedUsername = normalizeTelegramUsername(session?.user?.telegramUsername ?? "");
+    if (!authenticatedUsername) return;
+
+    setForm((current) => ({
+      ...current,
+      telegram: current.telegram.trim() ? current.telegram : authenticatedUsername
+    }));
+    setVerifiedUsername(authenticatedUsername);
+    setTelegramVerification("verified");
+  }, [session?.user?.id, session?.user?.telegramUsername]);
 
   useEffect(() => {
     if (!showAuthDialog) return;
