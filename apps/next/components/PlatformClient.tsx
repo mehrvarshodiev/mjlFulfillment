@@ -483,7 +483,7 @@ export default function PlatformClient() {
           <motion.div className="modal-card login-modal" initial={{ opacity: 0, y: 22, scale: 0.98 }} animate={{ opacity: 1, y: 0, scale: 1 }} exit={{ opacity: 0, y: 12, scale: 0.98 }} transition={{ duration: 0.22 }}>
             <button className="modal-close" onClick={() => setLoginOpen(false)} aria-label="Закрыть"><X size={19} /></button>
             <div className="modal-kicker">MJL SELLER SPACE</div><h2>Кабинет селлера</h2><p>Войдите, чтобы просматривать остатки, статусы партий и историю операций.</p>
-            <div className="login-tabs"><button className={loginTab === "phone" ? "active" : ""} onClick={() => setLoginTab("phone")}><Phone size={15} /> По телефону</button><button className={loginTab === "telegram" ? "active" : ""} onClick={() => setLoginTab("telegram"}>Telegram</button></div>
+            <div className="login-tabs"><button className={loginTab === "phone" ? "active" : ""} onClick={() => setLoginTab("phone")}><Phone size={15} /> По телефону</button><button className={loginTab === "telegram" ? "active" : ""} onClick={() => setLoginTab("telegram")}>Telegram</button></div>
             <label className="login-input-label">{loginTab === "phone" ? "Номер телефона" : "Telegram username"}<input value={loginValue} onChange={(event) => setLoginValue(event.target.value)} placeholder={loginTab === "phone" ? "+7 900 000-00-00" : "@username"} /></label>
             <button className="btn btn-primary btn-submit" onClick={enterDemo}>Войти в демо-кабинет <ArrowUpRight size={16} /></button>
             <div className="demo-note"><Zap size={15} /> Сейчас доступен демо-режим: SMS-код и подтверждение Telegram не отправляются.</div>
